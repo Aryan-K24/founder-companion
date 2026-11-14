@@ -322,7 +322,7 @@ export default function NewIdeaForm() {
               type="text"
               value={monetization}
               onChange={(e) => setMonetization(e.target.value)}
-              placeholder="e.g. Direct-to-consumer at $199 with 55% gross margin, $49/mo subscription"
+              placeholder="e.g. Direct-to-consumer at $199 / ₹16,500 with 55% margin, $49/mo (~₹3,999/mo) subscription"
               disabled={loading}
               className="mt-2 block w-full rounded-xl border border-zinc-200 bg-zinc-50/50 px-3.5 py-2.5 text-sm text-zinc-900 shadow-2xs placeholder:text-zinc-400 focus:border-zinc-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-zinc-900"
             />

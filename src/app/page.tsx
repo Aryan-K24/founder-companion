@@ -144,7 +144,7 @@ export default function HomePage() {
               </div>
 
               <div className="mt-5 rounded-xl border border-rose-200 bg-rose-50/60 p-3 text-[11px] text-rose-950 font-medium">
-                Example: Coolest Cooler burned \$13M on custom electric motors and mold tooling before bankruptcy.
+                Example: Coolest Cooler burned \$13M (~₹108 Cr) on custom electric motors and mold tooling before bankruptcy.
               </div>
             </div>
 

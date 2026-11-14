@@ -340,7 +340,7 @@ export function generateFallbackReport(idea: Partial<StartupIdea>): AnalysisRepo
         {
           name: "The Coolest Cooler",
           yearEnded: "2019",
-          fundingBurned: "$13M (Kickstarter)",
+          fundingBurned: "$13M (~₹108 Cr) [Kickstarter]",
           seductivePromise: "Raised $13 million as the 'ultimate high-tech cooler' with built-in blender, lights, and Bluetooth speaker.",
           fatalTrap: "Custom injection molds, electric motors, and ocean freight cost 3x more than budgeted. They couldn't fulfill orders and collapsed.",
           sourceUrl: "https://www.theverge.com",
@@ -348,7 +348,7 @@ export function generateFallbackReport(idea: Partial<StartupIdea>): AnalysisRepo
         {
           name: "Fin Robotics / Neyya Smart Ring",
           yearEnded: "2017",
-          fundingBurned: "$5M (Indian Hardware Pioneer)",
+          fundingBurned: "$5M (~₹42 Cr) [Indian Hardware Pioneer]",
           seductivePromise: "Promoted a wearable smart ring controller designed in Kerala and launched in Silicon Valley.",
           fatalTrap: "High component defect rates and lack of clear consumer use-cases drained working capital before manufacturing scale was achieved.",
           sourceUrl: "https://inc42.com",
@@ -356,7 +356,7 @@ export function generateFallbackReport(idea: Partial<StartupIdea>): AnalysisRepo
         {
           name: "Juicero",
           yearEnded: "2017",
-          fundingBurned: "$118M",
+          fundingBurned: "$118M (~₹980 Cr)",
           seductivePromise: "High-tech internet-connected home cold-press juice hardware machine.",
           fatalTrap: "Bloomberg revealed customers could squeeze the juice packets by hand with zero machine needed, destroying consumer trust overnight.",
           sourceUrl: "https://techcrunch.com",
@@ -366,7 +366,7 @@ export function generateFallbackReport(idea: Partial<StartupIdea>): AnalysisRepo
         strategy: "The Slim Vertical Caddy Form Factor",
         unfairWedge: "Do not build a generic picnic box. Build a slim, vertical caddy that holds exactly 4 to 6 cans vertically, fits inside a sports gym bag or car door pocket, and sells directly to sports coaches and tournament players.",
         deadlyMistakeToAvoid: "Never pay a factory for expensive molds before testing pre-orders. Make a 3D prototype first.",
-        proposedPricingModel: "One-off physical purchase: Retail at $49 to $65. Target landed manufacturing cost under $16 for a healthy 70% gross margin.",
+        proposedPricingModel: "One-off physical purchase: Retail at $49 to $65 (~₹4,000 to ₹5,400). Target landed manufacturing cost under $16 (~₹1,300) for a healthy 70% gross margin.",
       },
       momTestQuestions: [
         {
@@ -375,7 +375,7 @@ export function generateFallbackReport(idea: Partial<StartupIdea>): AnalysisRepo
           trapToAvoid: "Don't ask: 'Would you buy a cool vertical drink box?' (Everyone says yes to imaginary products, but won't pay).",
         },
         {
-          hypothesis: "They are willing to pay $50+ for a better solution.",
+          hypothesis: "They are willing to pay $50+ (~₹4,000+) for a better solution.",
           questionToAsk: "What was the last cooler, thermal bag, or sports gear item you bought, and how much did you spend on it?",
           trapToAvoid: "Don't pitch your pricing before confirming what they actually spend on sports accessories.",
         },
@@ -436,7 +436,7 @@ export function generateFallbackReport(idea: Partial<StartupIdea>): AnalysisRepo
           name: "Phreesia",
           url: "https://www.phreesia.com",
           moat: "Standardized patient intake and check-in workflows trusted by major US and European hospitals.",
-          vulnerability: "Enterprise-only pricing ($500+/mo) and clunky legacy interfaces unsuited for small private clinics.",
+          vulnerability: "Enterprise-only pricing ($500+/mo / ~₹42,000+/mo) and clunky legacy interfaces unsuited for small private clinics.",
           marketPosition: "Global Market Leader (US/International)",
         },
         {
@@ -458,7 +458,7 @@ export function generateFallbackReport(idea: Partial<StartupIdea>): AnalysisRepo
         {
           name: "Babylon Health",
           yearEnded: "2023",
-          fundingBurned: "$1.2B",
+          fundingBurned: "$1.2B (~₹10,000 Cr)",
           seductivePromise: "Promoted an AI-first doctor app to automate general healthcare consultations globally.",
           fatalTrap: "Over-promised on AI clinical diagnostic safety to the UK NHS; revenues collapsed when enterprise health authorities investigated diagnostics.",
           sourceUrl: "https://techcrunch.com",
@@ -466,7 +466,7 @@ export function generateFallbackReport(idea: Partial<StartupIdea>): AnalysisRepo
         {
           name: "Forward Health",
           yearEnded: "2024",
-          fundingBurned: "$650M",
+          fundingBurned: "$650M (~₹5,400 Cr)",
           seductivePromise: "Built futuristic self-service AI doctor pods in high-end shopping malls.",
           fatalTrap: "Exorbitant hardware manufacturing and real-estate lease costs drained capital without achieving recurring patient volume.",
           sourceUrl: "https://www.theverge.com",
@@ -476,7 +476,7 @@ export function generateFallbackReport(idea: Partial<StartupIdea>): AnalysisRepo
         strategy: "The Zero-Click WhatsApp Clinic Assistant",
         unfairWedge: "Do not build a massive EHR portal. Build an ultra-lightweight WhatsApp bot that automates appointment slot confirmations and sends payment links directly to patients.",
         deadlyMistakeToAvoid: "Never try to build a doctor discovery marketplace. Sell strictly private practice utilities.",
-        proposedPricingModel: "Flat monthly software fee: ₹1,999/mo (India) or $49/mo (International) with unlimited reminder messages.",
+        proposedPricingModel: "Flat monthly software fee: $49/mo globally (~₹1,999/mo in India) with unlimited reminder messages.",
       },
       momTestQuestions: [
         {
@@ -565,7 +565,7 @@ export function generateFallbackReport(idea: Partial<StartupIdea>): AnalysisRepo
         {
           name: "FrontRow",
           yearEnded: "2023",
-          fundingBurned: "$18M",
+          fundingBurned: "$18M (~₹150 Cr)",
           seductivePromise: "Indian celebrity vocational learning platform teaching singing, gaming, and comedy from stars.",
           fatalTrap: "Customer acquisition cost exceeded lifetime value by 4x. Casual hobbyists refused to pay for recurring courses.",
           sourceUrl: "https://inc42.com",
@@ -573,7 +573,7 @@ export function generateFallbackReport(idea: Partial<StartupIdea>): AnalysisRepo
         {
           name: "Lido Learning",
           yearEnded: "2022",
-          fundingBurned: "$20M",
+          fundingBurned: "$20M (~₹165 Cr)",
           seductivePromise: "Interactive small-group live online tutoring for K-12 school students in India.",
           fatalTrap: "High sales team commissions and parent refund demands drained liquid working capital before achieving sustainability.",
           sourceUrl: "https://yourstory.com",
@@ -581,7 +581,7 @@ export function generateFallbackReport(idea: Partial<StartupIdea>): AnalysisRepo
         {
           name: "Quibi",
           yearEnded: "2020",
-          fundingBurned: "$1.75B",
+          fundingBurned: "$1.75B (~₹14,500 Cr)",
           seductivePromise: "Quick-bite 10-minute mobile educational and entertainment videos backed by Hollywood titans.",
           fatalTrap: "Completely misunderstood user habits: students preferred free YouTube and TikTok over a paid mobile-only subscription.",
           sourceUrl: "https://www.theverge.com",
@@ -591,7 +591,7 @@ export function generateFallbackReport(idea: Partial<StartupIdea>): AnalysisRepo
         strategy: "The Proof-of-Work Portfolio Engine",
         unfairWedge: "Don't sell video lectures. Sell an automated workspace where students build 3 real projects and receive automated AI feedback and instant GitHub/Live verification badges.",
         deadlyMistakeToAvoid: "Never pay upfront celebrity fees or license generic course libraries.",
-        proposedPricingModel: "Freemium evaluation with a ₹999/mo ($19/mo) Pro tier for real-time portfolio reviews.",
+        proposedPricingModel: "Freemium evaluation with a $19/mo globally (~₹999/mo in India) Pro tier for real-time portfolio reviews.",
       },
       momTestQuestions: [
         {
@@ -680,15 +680,15 @@ export function generateFallbackReport(idea: Partial<StartupIdea>): AnalysisRepo
         {
           name: "Fast",
           yearEnded: "2022",
-          fundingBurned: "$120M",
+          fundingBurned: "$120M (~₹1,000 Cr)",
           seductivePromise: "Promoted 1-click checkout buttons across the internet with massive global marketing campaigns.",
-          fatalTrap: "Burned $10M/month on sports sponsorships while generating under $50,000/month in actual merchant transaction revenue.",
+          fatalTrap: "Burned $10M/month (~₹83 Cr/mo) on sports sponsorships while generating under $50,000/month (~₹42L/mo) in actual merchant transaction revenue.",
           sourceUrl: "https://techcrunch.com",
         },
         {
           name: "ZestMoney",
           yearEnded: "2023",
-          fundingBurned: "$140M",
+          fundingBurned: "$140M (~₹1,150 Cr)",
           seductivePromise: "Indian Buy-Now-Pay-Later (BNPL) pioneer providing digital credit at point-of-sale for uncarded consumers.",
           fatalTrap: "Central bank regulatory tightening on digital lending guidelines combined with high default rates eroded unit economics.",
           sourceUrl: "https://inc42.com",
@@ -696,7 +696,7 @@ export function generateFallbackReport(idea: Partial<StartupIdea>): AnalysisRepo
         {
           name: "Simple Bank",
           yearEnded: "2021",
-          fundingBurned: "$15M",
+          fundingBurned: "$15M (~₹125 Cr)",
           seductivePromise: "First viral US neo-bank with budgeting built into checking accounts.",
           fatalTrap: "Could not generate enough interchange fee revenue to offset bank partnership compliance and customer support costs.",
           sourceUrl: "https://www.theverge.com",
@@ -706,7 +706,7 @@ export function generateFallbackReport(idea: Partial<StartupIdea>): AnalysisRepo
         strategy: "The Automated Receivables Chaser",
         unfairWedge: "Don't build a new wallet. Build a lightweight tool that reads QuickBooks/Tally and sends polite, automated WhatsApp payment reminders with one-click payment links.",
         deadlyMistakeToAvoid: "Never hold customer funds in your own account without an escrow or licensed banking partner.",
-        proposedPricingModel: "Subscription-based B2B SaaS: ₹2,499/mo ($39/mo) based on volume of invoices managed.",
+        proposedPricingModel: "Subscription-based B2B SaaS: $39/mo globally (~₹2,499/mo in India) based on volume of invoices managed.",
       },
       momTestQuestions: [
         {
@@ -778,7 +778,7 @@ export function generateFallbackReport(idea: Partial<StartupIdea>): AnalysisRepo
         name: "HubSpot",
         url: "https://hubspot.com",
         moat: "The global gold standard for inbound marketing, CRM workflows, and community ecosystem.",
-        vulnerability: "Costs escalate steeply from $50/mo to $1,500+/mo as business contact databases grow.",
+        vulnerability: "Costs escalate steeply from $50/mo to $1,500+/mo (~₹4,200/mo to ₹1.25L+/mo) as business contact databases grow.",
         marketPosition: "Global Market Leader (International)",
       },
       {
@@ -793,7 +793,7 @@ export function generateFallbackReport(idea: Partial<StartupIdea>): AnalysisRepo
       {
         name: "Koo",
         yearEnded: "2024",
-        fundingBurned: "$60M",
+        fundingBurned: "$60M (~₹500 Cr)",
         seductivePromise: "Indian vernacular micro-blogging platform built to rival Twitter across regional Indian languages.",
         fatalTrap: "Customer acquisition depended heavily on political controversy; daily active user engagement collapsed and advertising failed to cover server costs.",
         sourceUrl: "https://inc42.com",
@@ -801,15 +801,15 @@ export function generateFallbackReport(idea: Partial<StartupIdea>): AnalysisRepo
       {
         name: "InVision",
         yearEnded: "2024",
-        fundingBurned: "$350M",
-        seductivePromise: "Former $2 billion design collaboration and prototyping platform used by 100% of the Fortune 100.",
+        fundingBurned: "$350M (~₹2,900 Cr)",
+        seductivePromise: "Former $2 billion (~₹16,500 Cr) design collaboration and prototyping platform used by 100% of the Fortune 100.",
         fatalTrap: "Failed to evolve into a full design canvas. When Figma launched browser-based real-time design, InVision became obsolete overnight.",
         sourceUrl: "https://techcrunch.com",
       },
       {
         name: "Hike Messenger",
         yearEnded: "2021",
-        fundingBurned: "$260M",
+        fundingBurned: "$260M (~₹2,150 Cr)",
         seductivePromise: "Indian messaging super-app with stickers, offline messaging, and local cultural themes backed by SoftBank.",
         fatalTrap: "Could not overcome WhatsApp's entrenched network effects; feature bloat alienated users and monetization never materialized.",
         sourceUrl: "https://yourstory.com",
@@ -819,7 +819,7 @@ export function generateFallbackReport(idea: Partial<StartupIdea>): AnalysisRepo
       strategy: "The Specialist Vertical Angle",
       unfairWedge: `Do not market to all '${idea.targetCustomer}'. Target exclusively the sub-group that loses the most time to '${idea.currentWorkaround}'.`,
       deadlyMistakeToAvoid: "Never compete on price alone against larger rivals.",
-      proposedPricingModel: "Charge a clear, upfront fee (₹1,499/mo in India or $49/mo globally) that reflects real operational value.",
+      proposedPricingModel: "Charge a clear, upfront fee: $49/mo globally (~₹1,499/mo in India) that reflects real operational value.",
     },
     momTestQuestions: [
       {
@@ -883,7 +883,7 @@ You are a top pre-seed venture investor and startup advisor known for giving cry
 CRITICAL PRODUCT CATEGORY RULE:
 Detected Category: ${category.toUpperCase()}
 ${category === "physical_hardware" 
-  ? "THIS IS A PHYSICAL PRODUCT / CONSUMER HARDWARE GEAR (e.g. a box, cooler, bottle, device, or physical item). DO NOT TALK ABOUT APPS, SOFTWARE, SERVERS, SAAS, OR SUBSCRIPTIONS! Talk about physical manufacturing, materials (insulation, plastic, steel), tooling molds, weight, retail/DTC pricing ($35-$70 one-time), and real physical brands (e.g. Yeti, Coleman, Stanley, Milton, Cello, Igloo, Coolest Cooler)."
+  ? "THIS IS A PHYSICAL PRODUCT / CONSUMER HARDWARE GEAR (e.g. a box, cooler, bottle, device, or physical item). DO NOT TALK ABOUT APPS, SOFTWARE, SERVERS, SAAS, OR SUBSCRIPTIONS! Talk about physical manufacturing, materials (insulation, plastic, steel), tooling molds, weight, retail/DTC pricing in dual currency ($35–$70 / ₹2,900–₹5,800 one-time), and real physical brands (e.g. Yeti, Coleman, Stanley, Milton, Cello, Igloo, Coolest Cooler)."
   : "THIS IS A SOFTWARE / SERVICE BUSINESS. Analyze accordingly."
 }
 
@@ -904,7 +904,10 @@ CRITICAL ACCURACY & GEOGRAPHY REQUIREMENTS (ZERO HALLUCINATIONS):
 3. REAL STARTUP GRAVEYARD (REAL AUTOPSIES):
    - In "graveyardStartups", provide 2 to 3 REAL startups or funded projects that shut down, went bankrupt, or severely failed in this sector.
    - Include real failure post-mortems from both Global tech (e.g. Quibi, InVision, Fast, Coolest Cooler, Pebble, Juicero, Theranos) and Indian startup history (e.g. Koo, FrontRow, Stayzilla, TinyOwl, Lido Learning, Dunzo B2C, Hike).
-   - Provide real year ended, real funding burned, and the actual fatal trap in plain English.
+   - Provide real year ended, real funding burned in dual currency (both USD and INR, e.g. $13M (~₹108 Cr) or Bootstrapped), and the actual fatal trap in plain English.
+
+DUAL-CURRENCY REPORTING REQUIREMENT:
+- Whenever mentioning currency, pricing, capital, or funding amounts anywhere in your analysis (in executiveSummary, dealbreakerFlags, activeCompetitors, graveyardStartups, survivalWedge, or momTestQuestions), ALWAYS provide BOTH USD ($) and Indian Rupees (₹), formatted clearly (e.g., "$49/mo (~₹3,999/mo)", "$299 (~₹24,999)", "$13M (~₹108 Cr)", "$50,000–$80,000 (~₹42L–₹67L)").
 
 LANGUAGE RULES:
 - Write in simple, everyday conversational English that any 18-year-old can instantly understand.
@@ -952,7 +955,7 @@ Analyze this concept thoroughly. Return ONLY a valid JSON object matching this s
     {
       "name": "Real startup or Kickstarter project that actually failed (e.g. The Coolest Cooler, FrontRow, Koo, InVision)",
       "yearEnded": "e.g. 2024",
-      "fundingBurned": "e.g. $18M or Bootstrapped",
+      "fundingBurned": "e.g. $18M (~₹150 Cr) or Bootstrapped",
       "seductivePromise": "Why people thought it was a brilliant idea at first.",
       "fatalTrap": "The exact real reason it died in plain English.",
       "sourceUrl": "https://..."
@@ -962,7 +965,7 @@ Analyze this concept thoroughly. Return ONLY a valid JSON object matching this s
     "strategy": "Simple strategy name in plain English",
     "unfairWedge": "Clear advice on the single narrow angle or target group to start with.",
     "deadlyMistakeToAvoid": "The single dumbest mistake to avoid.",
-    "proposedPricingModel": "A realistic, one-time or monthly price that makes sense for this product type."
+    "proposedPricingModel": "A realistic dual-currency price in both USD and INR, e.g. $49/mo (~₹3,999/mo) or $299 (~₹24,999) one-time."
   },
   "momTestQuestions": [
     {
