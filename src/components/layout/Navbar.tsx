@@ -1,12 +1,12 @@
 import Link from "next/link";
 import Container from "./Container";
+import AuthStatusControl from "./AuthStatusControl";
 import { ShieldCheck, ArrowRight } from "lucide-react";
 
 const links = [
   { href: "/", label: "Home" },
   { href: "/workspace", label: "Workspace" },
   { href: "/idea/new", label: "New Idea" },
-  { href: "/health", label: "Health" },
 ];
 
 /**
@@ -45,6 +45,8 @@ export default function Navbar() {
               </Link>
             ))}
           </nav>
+
+          <AuthStatusControl />
 
           <Link
             href="/idea/new"

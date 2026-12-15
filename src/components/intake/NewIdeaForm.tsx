@@ -3,8 +3,48 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { IdeaTrack, StartupIdea } from "@/lib/types";
-import { saveIdea } from "@/lib/storage";
-import { Lightbulb, Compass, Loader2, AlertCircle, ArrowRight, CheckCircle2 } from "lucide-react";
+import { saveIdeaHybrid, loadIdeaByIdHybrid } from "@/lib/cloudStorage";
+import { Lightbulb, Compass, Loader2, AlertCircle, ArrowRight } from "lucide-react";
+
+const SAMPLE_PRESETS: Record<
+  string,
+  {
+    track: IdeaTrack;
+    title: string;
+    pitch: string;
+    targetCustomer: string;
+    currentWorkaround: string;
+    monetization: string;
+  }
+> = {
+  cooler: {
+    track: "idea",
+    title: "Smart Modular Cooler with All-Terrain Wheels",
+    pitch:
+      "Heavy-duty insulated rolling ice chest with puncture-proof wheels and lockable beverage taps built for outdoor event vendors.",
+    targetCustomer: "Mobile pop-up bartenders, festival caterers, and weekend campers hauling 30kg of ice.",
+    currentWorkaround: "Dragging heavy plastic ice boxes by hand or using broken folding carts.",
+    monetization: "$299 (~₹24,999) one-time retail SKU or B2B fleet bundles",
+  },
+  creator: {
+    track: "idea",
+    title: "AI Invoicing for Freelance Creators",
+    pitch:
+      "Automated invoice auditing and international payout collection built for creators with foreign brand sponsors.",
+    targetCustomer: "Digital creators and YouTube channels earning over $5,000/mo (~₹4L/mo) from international sponsors.",
+    currentWorkaround: "Manual PayPal invoices with 4.5% cross-border fees and delayed wire transfers.",
+    monetization: "Flat $19/mo (~₹999/mo in India) plus 0.5% FX fee",
+  },
+  clinic: {
+    track: "idea",
+    title: "MicroClinic Patient Queue & Billing",
+    pitch:
+      "Lightweight WhatsApp appointment confirmation, queue updates, and automated patient billing for independent solo doctors.",
+    targetCustomer: "Independent dental and medical clinics seeing 20-50 walk-in patients daily.",
+    currentWorkaround: "Paper registers and receptionists calling or texting patients manually on personal WhatsApp.",
+    monetization: "$29/mo globally (~₹999/mo in India) per clinic",
+  },
+};
 
 export default function NewIdeaForm() {
   const router = useRouter();
@@ -12,6 +52,8 @@ export default function NewIdeaForm() {
   const [loading, setLoading] = useState(false);
   const [progressStep, setProgressStep] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [editingIdeaId, setEditingIdeaId] = useState<string | null>(null);
+  const [parentIdeaId, setParentIdeaId] = useState<string | undefined>(undefined);
 
   // Form Fields
   const [title, setTitle] = useState("");
@@ -23,25 +65,70 @@ export default function NewIdeaForm() {
   const [whyNow, setWhyNow] = useState("");
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
+    if (typeof window === "undefined") return;
+    let active = true;
+
+    const loadInitialParams = async () => {
       try {
         const params = new URLSearchParams(window.location.search);
+        const ideaId = params.get("ideaId");
+        const sampleKey = params.get("sample");
         const queryTitle = params.get("title");
-        if (queryTitle) {
+
+        if (ideaId) {
+          const { idea: existing } = await loadIdeaByIdHybrid(ideaId);
+          if (existing && active) {
+            setEditingIdeaId(existing.id);
+            setParentIdeaId(existing.parentIdeaId);
+            setTrack(existing.track || "idea");
+            setTitle(existing.title || "");
+            if (existing.track === "vision") {
+              setProblemStatement(existing.problemStatement || existing.pitch || "");
+              setWhyNow(existing.whyNow || "");
+            } else {
+              setPitch(existing.pitch || "");
+            }
+            setTargetCustomer(existing.targetCustomer || "");
+            setCurrentWorkaround(existing.currentWorkaround || "");
+            setMonetization(existing.monetization || "");
+            return;
+          }
+        }
+
+        if (sampleKey && SAMPLE_PRESETS[sampleKey] && active) {
+          const preset = SAMPLE_PRESETS[sampleKey];
+          setTrack(preset.track);
+          setTitle(preset.title);
+          setPitch(preset.pitch);
+          setTargetCustomer(preset.targetCustomer);
+          setCurrentWorkaround(preset.currentWorkaround);
+          setMonetization(preset.monetization);
+          return;
+        }
+
+        if (queryTitle && active) {
           setTitle(queryTitle);
         }
       } catch {
         // Fallback gracefully
       }
-    }
+    };
+
+    loadInitialParams();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
+    const effectivePitch =
+      track === "vision" ? (problemStatement.trim() || pitch.trim()) : pitch.trim();
+
     // Validation
-    if (!title.trim() || !pitch.trim()) {
+    if (!title.trim() || !effectivePitch) {
       setError("Please provide a title and core description of your concept.");
       return;
     }
@@ -53,20 +140,22 @@ export default function NewIdeaForm() {
     setLoading(true);
     setProgressStep("Gathering verified competitor signals and market data...");
 
-    const id = "idea-" + Date.now();
+    const id = editingIdeaId || "idea-" + Date.now();
+    const nowIso = new Date().toISOString();
     const newIdeaPayload: StartupIdea = {
       id,
+      parentIdeaId,
       track,
       title: title.trim(),
-      pitch: pitch.trim(),
+      pitch: effectivePitch,
       targetCustomer: targetCustomer.trim(),
       currentWorkaround: currentWorkaround.trim() || "Manual effort / Excel spreadsheets",
-      monetization: monetization.trim() || "Unspecified subscription model",
+      monetization: monetization.trim() || "Not specified yet",
       problemStatement: track === "vision" ? problemStatement.trim() : undefined,
       whyNow: track === "vision" ? whyNow.trim() : undefined,
       status: "under_review",
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
+      createdAt: nowIso,
+      updatedAt: nowIso,
     };
 
     try {
@@ -93,7 +182,10 @@ export default function NewIdeaForm() {
       clearTimeout(timer3);
 
       if (!res.ok) {
-        throw new Error("Analysis failed. Please check your network or try again.");
+        const errBody = await res.json().catch(() => null);
+        throw new Error(
+          errBody?.error || "Analysis failed. Please check your network or try again."
+        );
       }
 
       const data = await res.json();
@@ -102,7 +194,7 @@ export default function NewIdeaForm() {
       }
 
       newIdeaPayload.report = data.report;
-      saveIdea(newIdeaPayload);
+      await saveIdeaHybrid(newIdeaPayload);
 
       router.push(`/idea/${id}/report`);
     } catch (err: unknown) {
@@ -218,10 +310,7 @@ export default function NewIdeaForm() {
                   required
                   rows={3}
                   value={problemStatement}
-                  onChange={(e) => {
-                    setProblemStatement(e.target.value);
-                    if (!pitch) setPitch(e.target.value);
-                  }}
+                  onChange={(e) => setProblemStatement(e.target.value)}
                   placeholder="What is broken, frustratingly slow, or unnecessarily expensive today?"
                   disabled={loading}
                   className="mt-2 block w-full rounded-xl border border-zinc-200 bg-zinc-50/50 px-3.5 py-2.5 text-sm text-zinc-900 shadow-2xs placeholder:text-zinc-400 focus:border-zinc-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-zinc-900"

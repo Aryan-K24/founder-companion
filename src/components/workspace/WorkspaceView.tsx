@@ -3,7 +3,14 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { StartupIdea, IdeaStatus } from "@/lib/types";
-import { getStoredIdeas, updateIdeaStatus, deleteIdea } from "@/lib/storage";
+import { getStoredIdeas } from "@/lib/storage";
+import {
+  loadWorkspaceIdeas,
+  updateIdeaStatusHybrid,
+  deleteIdeaHybrid,
+  seedCloudSamples,
+} from "@/lib/cloudStorage";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 import {
   Plus,
   Search,
@@ -12,28 +19,59 @@ import {
   Clock,
   Archive,
   ArrowRight,
+  Cloud,
+  Sparkles,
 } from "lucide-react";
 
 export default function WorkspaceView() {
   const [ideas, setIdeas] = useState<StartupIdea[]>([]);
   const [search, setSearch] = useState("");
   const [isLoaded, setIsLoaded] = useState(false);
+  const [mode, setMode] = useState<"cloud" | "guest">("guest");
+  const [userEmail, setUserEmail] = useState<string | undefined>(undefined);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [seedingSamples, setSeedingSamples] = useState(false);
+  const supabaseEnabled = isSupabaseConfigured();
 
   useEffect(() => {
     setIdeas(getStoredIdeas());
     setIsLoaded(true);
-  }, []);
 
-  const handleStatusChange = (id: string, newStatus: IdeaStatus) => {
-    updateIdeaStatus(id, newStatus);
-    setIdeas(getStoredIdeas());
+    if (!supabaseEnabled) return;
+
+    let active = true;
+    loadWorkspaceIdeas().then((res) => {
+      if (!active) return;
+      setIdeas(res.ideas);
+      setMode(res.mode);
+      setUserEmail(res.userEmail);
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [supabaseEnabled]);
+
+  const handleStatusChange = async (id: string, newStatus: IdeaStatus) => {
+    setIdeas((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, status: newStatus } : item))
+    );
+    await updateIdeaStatusHybrid(id, newStatus);
   };
 
-  const handleDelete = (id: string, title: string) => {
-    if (confirm(`Are you sure you want to delete "${title}"?`)) {
-      deleteIdea(id);
-      setIdeas(getStoredIdeas());
+  const handleDelete = async (id: string) => {
+    setIdeas((prev) => prev.filter((item) => item.id !== id));
+    setConfirmDeleteId(null);
+    await deleteIdeaHybrid(id);
+  };
+
+  const handleLoadSamples = async () => {
+    setSeedingSamples(true);
+    const loaded = await seedCloudSamples();
+    if (loaded.length > 0) {
+      setIdeas((prev) => [...loaded, ...prev]);
     }
+    setSeedingSamples(false);
   };
 
   const filtered = ideas.filter(
@@ -91,13 +129,33 @@ export default function WorkspaceView() {
                       {idea.track === "vision" ? "Vision" : "Idea"}
                       {idea.parentIdeaId && " • Pivot"}
                     </span>
-                    <button
-                      onClick={() => handleDelete(idea.id, idea.title)}
-                      className="text-zinc-400 opacity-0 transition-opacity hover:text-rose-600 group-hover:opacity-100"
-                      aria-label={`Delete ${idea.title}`}
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
+                    {confirmDeleteId === idea.id ? (
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(idea.id)}
+                          className="rounded bg-rose-600 px-2 py-0.5 text-[10px] font-semibold text-white hover:bg-rose-700"
+                        >
+                          Delete
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(null)}
+                          className="rounded border border-zinc-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-zinc-600 hover:bg-zinc-100"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(idea.id)}
+                        className="text-zinc-400 opacity-0 transition-opacity hover:text-rose-600 group-hover:opacity-100 focus:opacity-100"
+                        aria-label={`Delete ${idea.title}`}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    )}
                   </div>
 
                   <h3 className="font-display mt-1.5 text-sm font-semibold text-zinc-950">
@@ -126,10 +184,11 @@ export default function WorkspaceView() {
                     </Link>
                   ) : (
                     <Link
-                      href="/idea/new"
-                      className="text-amber-700 font-medium hover:underline"
+                      href={`/idea/new?ideaId=${encodeURIComponent(idea.id)}`}
+                      className="inline-flex items-center gap-1 text-amber-700 font-semibold hover:underline"
                     >
-                      Needs Analysis
+                      <span>Needs Analysis</span>
+                      <ArrowRight className="h-3 w-3" />
                     </Link>
                   )}
 
@@ -165,6 +224,48 @@ export default function WorkspaceView() {
 
   return (
     <div className="space-y-6">
+      {/* Cloud / Guest Status Strip */}
+      {mode === "cloud" ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-xs text-emerald-950">
+          <div className="flex items-center gap-2">
+            <Cloud className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+            <span>
+              <strong>Cloud Sync Active</strong>
+              {userEmail ? ` (${userEmail})` : ""} — Your reports are saved safely across devices.
+            </span>
+          </div>
+          {ideas.length === 0 && (
+            <button
+              type="button"
+              onClick={handleLoadSamples}
+              disabled={seedingSamples}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-3 py-1.5 font-semibold text-emerald-900 hover:bg-emerald-50 disabled:opacity-60"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>{seedingSamples ? "Loading..." : "Load Sample Reports"}</span>
+            </button>
+          )}
+        </div>
+      ) : (
+        supabaseEnabled && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-700">
+            <div>
+              <strong className="text-slate-900">Guest Mode:</strong> Reports are stored in this browser only.{" "}
+              <Link href="/signup" className="font-semibold text-slate-900 underline">
+                Create a free account
+              </Link>{" "}
+              to sync to the cloud and share links.
+            </div>
+            <Link
+              href="/login"
+              className="rounded-lg bg-slate-900 px-3 py-1.5 font-semibold text-white hover:bg-slate-800"
+            >
+              Sign in
+            </Link>
+          </div>
+        )
+      )}
+
       {/* Search and Action Bar */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1 max-w-md">

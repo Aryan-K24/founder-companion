@@ -88,4 +88,6 @@ export interface StartupIdea {
   updatedAt: string;
   report?: AnalysisReport;
   parentIdeaId?: string; // For pivots
+  userId?: string;
+  isPublic?: boolean;
 }

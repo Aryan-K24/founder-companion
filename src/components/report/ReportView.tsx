@@ -8,7 +8,11 @@ import {
   VerdictType,
   SeverityLevel,
 } from "@/lib/types";
-import { updateIdeaStatus, saveIdea } from "@/lib/storage";
+import {
+  updateIdeaStatusHybrid,
+  saveIdeaHybrid,
+  updateIdeaShareHybrid,
+} from "@/lib/cloudStorage";
 import {
   AlertTriangle,
   AlertOctagon,
@@ -26,18 +30,28 @@ import {
   History,
   Compass,
   MessageSquare,
+  Share2,
+  Check,
 } from "lucide-react";
 
 interface ReportViewProps {
   idea: StartupIdea;
+  isOwner?: boolean;
+  storageMode?: "cloud" | "guest";
 }
 
 type TabType = "verdict" | "competition" | "playbook";
 
-export default function ReportView({ idea }: ReportViewProps) {
+export default function ReportView({
+  idea,
+  isOwner = true,
+  storageMode = "guest",
+}: ReportViewProps) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<TabType>("verdict");
   const [currentStatus, setCurrentStatus] = useState(idea.status);
+  const [isPublic, setIsPublic] = useState(Boolean(idea.isPublic));
+  const [shareCopied, setShareCopied] = useState(false);
   const [pivotModalOpen, setPivotModalOpen] = useState(false);
   const [pivotTitle, setPivotTitle] = useState(`${idea.title} (Focused Pivot)`);
   const [pivotPitch, setPivotPitch] = useState(
@@ -57,21 +71,35 @@ export default function ReportView({ idea }: ReportViewProps) {
           This idea has not been evaluated yet.
         </p>
         <Link
-          href="/idea/new"
+          href={`/idea/new?ideaId=${encodeURIComponent(idea.id)}`}
           className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-5 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-zinc-800"
         >
-          Run New Analysis &rarr;
+          Run Analysis on This Concept &rarr;
         </Link>
       </div>
     );
   }
 
-  const handleStatusChange = (newStatus: StartupIdea["status"]) => {
+  const handleStatusChange = async (newStatus: StartupIdea["status"]) => {
     setCurrentStatus(newStatus);
-    updateIdeaStatus(idea.id, newStatus);
+    await updateIdeaStatusHybrid(idea.id, newStatus);
   };
 
-  const handleCreatePivot = () => {
+  const handleShareToggle = async () => {
+    const nextPublic = !isPublic;
+    const ok = await updateIdeaShareHybrid(idea.id, nextPublic);
+    if (ok) {
+      setIsPublic(nextPublic);
+      if (nextPublic && typeof navigator !== "undefined" && navigator.clipboard) {
+        const shareUrl = `${window.location.origin}/idea/${idea.id}/report`;
+        await navigator.clipboard.writeText(shareUrl).catch(() => null);
+        setShareCopied(true);
+        setTimeout(() => setShareCopied(false), 2500);
+      }
+    }
+  };
+
+  const handleCreatePivot = async () => {
     const pivotId = `pivot-${Date.now()}`;
     const pivotedIdea: StartupIdea = {
       ...idea,
@@ -84,9 +112,9 @@ export default function ReportView({ idea }: ReportViewProps) {
       updatedAt: new Date().toISOString(),
       report: undefined,
     };
-    saveIdea(pivotedIdea);
+    await saveIdeaHybrid(pivotedIdea);
     setPivotModalOpen(false);
-    router.push("/workspace");
+    router.push(`/idea/new?ideaId=${encodeURIComponent(pivotId)}`);
   };
 
   const getVerdictBadge = (verdict: VerdictType) => {
@@ -137,6 +165,12 @@ export default function ReportView({ idea }: ReportViewProps) {
 
   const badge = getVerdictBadge(report.verdict);
   const isHardware = report.productCategory === "physical_hardware";
+  const categoryLabel =
+    report.productCategory === "physical_hardware"
+      ? "Physical Product / Hardware"
+      : report.productCategory === "marketplace_service"
+        ? "Service / Marketplace"
+        : "Software / SaaS";
 
   return (
     <div className="space-y-6">
@@ -145,18 +179,15 @@ export default function ReportView({ idea }: ReportViewProps) {
         <div
           role="region"
           aria-label="Evaluation mode notice"
-          className="flex items-start gap-3 rounded-xl border border-blue-200 bg-blue-50/90 p-4 text-xs leading-relaxed text-blue-900 shadow-2xs"
+          className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs leading-relaxed text-slate-800 shadow-2xs"
         >
-          <Package className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" aria-hidden="true" />
+          <Package className="mt-0.5 h-4 w-4 shrink-0 text-slate-700" aria-hidden="true" />
           <div>
-            <span className="font-semibold">Domain-Specific Intelligence Active: </span>
+            <span className="font-semibold">Domain-Specific Playbook Mode: </span>
             {isHardware ? (
-              <span>This concept was analyzed as a <strong>Physical Hardware / Consumer Gear</strong> product. The validation examines manufacturing minimums, cold retention physics, and incumbent market positions.</span>
+              <span>This concept was analyzed using our Physical Hardware / Consumer Gear playbook (manufacturing minimums, cold retention physics, and real incumbent positions).</span>
             ) : (
-              <span>Analyzed using structured domain evaluation intelligence.</span>
-            )}
-            {report.apiErrorDetails && (
-              <p className="mt-1 font-mono text-[11px] text-blue-800/80">Diagnostic info: {report.apiErrorDetails}</p>
+              <span>Live AI search capacity is currently busy or unconfigured — displaying our verified domain intelligence playbook for this sector.</span>
             )}
           </div>
         </div>
@@ -171,7 +202,7 @@ export default function ReportView({ idea }: ReportViewProps) {
                 Strategic Concept Brief
               </span>
               <span className="rounded-full border border-zinc-200 bg-zinc-100 px-2.5 py-0.5 text-[11px] font-bold text-zinc-800">
-                {isHardware ? "Physical Product / Hardware" : "Software / SaaS"}
+                {categoryLabel}
               </span>
             </div>
 
@@ -184,47 +215,86 @@ export default function ReportView({ idea }: ReportViewProps) {
           </div>
 
           {/* Action Box */}
-          <div className="rounded-xl border border-zinc-200 bg-zinc-50/70 p-3.5 sm:p-4">
-            <div className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold text-zinc-800">
-              <HelpCircle className="h-3.5 w-3.5 text-zinc-500" />
-              <span>Next Decision for This Concept:</span>
+          {isOwner ? (
+            <div className="rounded-xl border border-zinc-200 bg-zinc-50/70 p-3.5 sm:p-4">
+              <div className="mb-2.5 flex items-center justify-between gap-2 text-xs font-semibold text-zinc-800">
+                <span className="flex items-center gap-1.5">
+                  <HelpCircle className="h-3.5 w-3.5 text-zinc-500" />
+                  <span>Next Decision for This Concept:</span>
+                </span>
+                {storageMode === "cloud" && (
+                  <button
+                    type="button"
+                    onClick={handleShareToggle}
+                    className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-semibold transition-colors ${
+                      isPublic
+                        ? "border-emerald-300 bg-emerald-50 text-emerald-900"
+                        : "border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100"
+                    }`}
+                  >
+                    {shareCopied ? (
+                      <>
+                        <Check className="h-3 w-3" />
+                        <span>Link Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Share2 className="h-3 w-3" />
+                        <span>{isPublic ? "Public (Click to Unshare)" : "Share Link"}</span>
+                      </>
+                    )}
+                  </button>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  onClick={() => handleStatusChange("active_pursuit")}
+                  title="Save to your workspace as an active project you want to build"
+                  className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-all ${
+                    currentStatus === "active_pursuit"
+                      ? "bg-zinc-900 text-white shadow-2xs"
+                      : "border border-zinc-200 bg-white text-zinc-700 hover:border-zinc-900 hover:text-zinc-950"
+                  }`}
+                >
+                  ✓ Active Pursuit
+                </button>
+
+                <button
+                  onClick={() => handleStatusChange("killed")}
+                  title="Mark this idea as too risky and move it to your archives"
+                  className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-all ${
+                    currentStatus === "killed"
+                      ? "bg-zinc-900 text-white shadow-2xs"
+                      : "border border-zinc-200 bg-white text-zinc-700 hover:border-rose-600 hover:text-rose-800"
+                  }`}
+                >
+                  ✕ Archive (High Risk)
+                </button>
+
+                <button
+                  onClick={() => setPivotModalOpen(true)}
+                  title="Clone this idea and test a different, better niche angle"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-800 transition-colors hover:bg-zinc-900 hover:text-white"
+                >
+                  <GitBranch className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Try a Different Angle (Pivot)</span>
+                </button>
+              </div>
             </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                onClick={() => handleStatusChange("active_pursuit")}
-                title="Save to your workspace as an active project you want to build"
-                className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-all ${
-                  currentStatus === "active_pursuit"
-                    ? "bg-zinc-900 text-white shadow-2xs"
-                    : "border border-zinc-200 bg-white text-zinc-700 hover:border-zinc-900 hover:text-zinc-950"
-                }`}
+          ) : (
+            <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 text-xs">
+              <p className="font-semibold text-zinc-900">Shared Read-Only Report</p>
+              <p className="mt-1 text-zinc-600">Want to stress-test your own concept?</p>
+              <Link
+                href="/idea/new"
+                className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-3.5 py-2 font-semibold text-white hover:bg-zinc-800"
               >
-                ✓ Active Pursuit
-              </button>
-
-              <button
-                onClick={() => handleStatusChange("killed")}
-                title="Mark this idea as too risky and move it to your archives"
-                className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-all ${
-                  currentStatus === "killed"
-                    ? "bg-zinc-900 text-white shadow-2xs"
-                    : "border border-zinc-200 bg-white text-zinc-700 hover:border-rose-600 hover:text-rose-800"
-                }`}
-              >
-                ✕ Archive (High Risk)
-              </button>
-
-              <button
-                onClick={() => setPivotModalOpen(true)}
-                title="Clone this idea and test a different, better niche angle"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-800 transition-colors hover:bg-zinc-900 hover:text-white"
-              >
-                <GitBranch className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Try a Different Angle (Pivot)</span>
-              </button>
+                <span>Analyze Your Own Idea</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
-          </div>
+          )}
         </div>
       </div>
 
@@ -632,7 +702,7 @@ export default function ReportView({ idea }: ReportViewProps) {
                 onClick={handleCreatePivot}
                 className="rounded-lg bg-zinc-900 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-zinc-800"
               >
-                Save as New Version
+                Save &amp; Analyze Pivot
               </button>
             </div>
           </div>

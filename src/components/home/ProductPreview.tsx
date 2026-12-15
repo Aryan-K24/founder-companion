@@ -127,7 +127,7 @@ export default function ProductPreview() {
                 Do NOT build for mass consumers. Focus exclusively on mobile pop-up beverage vendors.
               </h4>
               <p className="mt-2 text-xs sm:text-sm leading-relaxed text-slate-600">
-                Generic consumer retail is a bloodbath dominated by \$20 (~₹1,700) Coleman coolers on the budget end and \$350 (~₹29,000) Yeti brand loyalty on the luxury end. Tooling molds for rotomolded plastics cost \$50,000–\$80,000 (~₹42L–₹67L), and retail buyers purchase a cooler once every 8 years. However, mobile event bartenders, farmer&apos;s market juice vendors, and festival caterers haul 30kg of ice daily across gravel and have zero reliable commercial options with lockable taps and pneumatic tires.
+                Generic consumer retail is a bloodbath dominated by $20 (~₹1,700) Coleman coolers on the budget end and $350 (~₹29,000) Yeti brand loyalty on the luxury end. Tooling molds for rotomolded plastics cost $50,000–$80,000 (~₹42L–₹67L), and retail buyers purchase a cooler once every 8 years. However, mobile event bartenders, farmer&apos;s market juice vendors, and festival caterers haul 30kg of ice daily across gravel and have zero reliable commercial options with lockable taps and pneumatic tires.
               </p>
 
               {/* Immediate Next Step */}
@@ -154,7 +154,7 @@ export default function ProductPreview() {
                   </span>
                 </div>
                 <p className="mt-2 text-xs leading-relaxed text-slate-600">
-                  Custom aluminum tooling molds require \$60,000+ (~₹50L+) upfront before a single unit ships. You must validate pre-orders with modular off-the-shelf roto-chassis before ordering custom metal dies.
+                  Custom aluminum tooling molds require $60,000+ (~₹50L+) upfront before a single unit ships. You must validate pre-orders with modular off-the-shelf roto-chassis before ordering custom metal dies.
                 </p>
               </div>
 
@@ -197,7 +197,7 @@ export default function ProductPreview() {
                   <strong className="text-slate-900">Defensible Moat:</strong> Unrivaled premium lifestyle brand prestige, nationwide retail presence, bulletproof rotomolded insulation.
                 </p>
                 <p className="mt-1 text-slate-600">
-                  <strong className="text-rose-800">Vulnerable Gap:</strong> Rigid fixed handle geometry causes wrist strain on uneven terrain; \$450 (~₹37,500) retail price point locks out small commercial vendors.
+                  <strong className="text-rose-800">Vulnerable Gap:</strong> Rigid fixed handle geometry causes wrist strain on uneven terrain; $450 (~₹37,500) retail price point locks out small commercial vendors.
                 </p>
               </div>
 
@@ -229,14 +229,14 @@ export default function ProductPreview() {
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-slate-900 text-sm">Coolest Cooler</span>
                   <span className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 font-semibold text-slate-700 text-[10px]">
-                    Shut Down 2019 • Raised \$13.2M (~₹110 Cr)
+                    Shut Down 2019 • Raised $13.2M (~₹110 Cr)
                   </span>
                 </div>
                 <p className="text-slate-700 pt-1">
                   <strong>The Seductive Promise:</strong> The &ldquo;Swiss Army knife&rdquo; of coolers—featuring built-in blender, waterproof Bluetooth speaker, USB charger, and LED lid lights.
                 </p>
                 <div className="rounded-lg bg-rose-50/70 p-2.5 border border-rose-100 text-rose-950 font-medium">
-                  <strong className="font-bold text-rose-900">The Fatal Trap:</strong> Feature overload led to custom electric motor supplier delays, skyrocketing mold tooling costs, and tariff shocks. The company burned \$13M (~₹108 Cr) and went bankrupt before fulfilling 20,000 Kickstarter orders.
+                  <strong className="font-bold text-rose-900">The Fatal Trap:</strong> Feature overload led to custom electric motor supplier delays, skyrocketing mold tooling costs, and tariff shocks. The company burned $13M (~₹108 Cr) and went bankrupt before fulfilling 20,000 Kickstarter orders.
                 </div>
               </div>
             </div>
@@ -258,7 +258,7 @@ export default function ProductPreview() {
                 Sell directly to commercial event service providers who expense equipment on company credit cards. Offer a modular dual-compartment rolling ice chest with food-grade sanitary NSF certifications, integrated tap lines, and puncture-proof foam-filled pneumatic wheels.
               </p>
               <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-slate-600 border-t border-slate-100 pt-3">
-                <span><strong>Target Retail:</strong> \$389 / ₹32,500 Commercial SKU</span>
+                <span><strong>Target Retail:</strong> $389 / ₹32,500 Commercial SKU</span>
                 <span>•</span>
                 <span><strong>Gross Margin Target:</strong> 58%</span>
                 <span>•</span>

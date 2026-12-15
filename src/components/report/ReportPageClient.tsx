@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { StartupIdea } from "@/lib/types";
 import { getIdeaById } from "@/lib/storage";
+import { loadIdeaByIdHybrid } from "@/lib/cloudStorage";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 import ReportView from "./ReportView";
 import Link from "next/link";
 import { ArrowLeft, Loader2 } from "lucide-react";
@@ -13,10 +15,33 @@ interface ReportPageClientProps {
 
 export default function ReportPageClient({ id }: ReportPageClientProps) {
   const [idea, setIdea] = useState<StartupIdea | null | undefined>(undefined);
+  const [isOwner, setIsOwner] = useState(true);
+  const [storageMode, setStorageMode] = useState<"cloud" | "guest">("guest");
 
   useEffect(() => {
-    const loaded = getIdeaById(id);
-    setIdea(loaded || null);
+    const local = getIdeaById(id);
+    if (!isSupabaseConfigured()) {
+      setIdea(local || null);
+      setIsOwner(true);
+      setStorageMode("guest");
+      return;
+    }
+
+    if (local) {
+      setIdea(local);
+    }
+
+    let active = true;
+    loadIdeaByIdHybrid(id).then((res) => {
+      if (!active) return;
+      setIdea(res.idea);
+      setIsOwner(res.isOwner);
+      setStorageMode(res.mode);
+    });
+
+    return () => {
+      active = false;
+    };
   }, [id]);
 
   if (idea === undefined) {
@@ -34,7 +59,7 @@ export default function ReportPageClient({ id }: ReportPageClientProps) {
           Idea Not Found
         </h2>
         <p className="mt-2 text-sm text-slate-600">
-          No startup idea with ID &quot;{id}&quot; was found in this workspace.
+          No startup idea with ID &quot;{id}&quot; was found in this workspace or public share link.
         </p>
         <div className="mt-6">
           <Link
@@ -60,8 +85,7 @@ export default function ReportPageClient({ id }: ReportPageClientProps) {
           Back to Workspace
         </Link>
       </div>
-
-      <ReportView idea={idea} />
+      <ReportView idea={idea} isOwner={isOwner} storageMode={storageMode} />
     </div>
   );
 }

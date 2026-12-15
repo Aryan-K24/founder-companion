@@ -210,3 +210,30 @@ export function updateIdeaStatus(id: string, status: StartupIdea["status"]): voi
     saveIdea({ ...idea, status });
   }
 }
+
+/**
+ * Returns user-created ideas from localStorage (excluding built-in seed demos).
+ * Used when migrating guest ideas to a cloud account upon login.
+ */
+export function getCustomLocalIdeas(): StartupIdea[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const seedIds = new Set(SEED_IDEAS.map((s) => s.id));
+    return parsed.filter((item: StartupIdea) => !seedIds.has(item.id));
+  } catch {
+    return [];
+  }
+}
+
+export function clearCustomLocalIdeas(): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(SEED_IDEAS));
+  } catch {
+    // Ignore storage quota errors
+  }
+}

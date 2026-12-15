@@ -5,9 +5,9 @@ import { useRouter } from "next/navigation";
 import { Search, ArrowRight, Sparkles } from "lucide-react";
 
 const SAMPLES = [
-  { label: "🧊 All-Terrain Cooler", title: "Smart Modular Cooler with All-Terrain Wheels" },
-  { label: "🧾 Creator Invoicing", title: "AI Invoicing for Freelance Creators" },
-  { label: "🩺 Clinic CRM", title: "MicroClinic Patient Queue & Billing" },
+  { label: "🧊 All-Terrain Cooler", sampleKey: "cooler" },
+  { label: "🧾 Creator Invoicing", sampleKey: "creator" },
+  { label: "🩺 Clinic CRM", sampleKey: "clinic" },
 ];
 
 export default function QuickIntakeBar() {
@@ -20,8 +20,8 @@ export default function QuickIntakeBar() {
     router.push(`/idea/new?title=${encodeURIComponent(query.trim())}`);
   };
 
-  const handleSelectSample = (sampleTitle: string) => {
-    router.push(`/idea/new?title=${encodeURIComponent(sampleTitle)}`);
+  const handleSelectSample = (sampleKey: string) => {
+    router.push(`/idea/new?sample=${encodeURIComponent(sampleKey)}`);
   };
 
   return (
@@ -60,7 +60,7 @@ export default function QuickIntakeBar() {
           <button
             key={sample.label}
             type="button"
-            onClick={() => handleSelectSample(sample.title)}
+            onClick={() => handleSelectSample(sample.sampleKey)}
             className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-slate-700 text-[11px] font-medium transition-colors hover:border-slate-400 hover:bg-white hover:text-slate-900"
           >
             {sample.label}
