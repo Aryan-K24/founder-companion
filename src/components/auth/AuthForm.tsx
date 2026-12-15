@@ -4,6 +4,11 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
+import {
+  MIN_PASSWORD_LENGTH,
+  validateAuthEmail,
+  validateAuthPassword,
+} from "@/lib/authValidation";
 import { AlertCircle, ArrowRight, CheckCircle2, Loader2, Lock, Mail, User } from "lucide-react";
 
 interface AuthFormProps {
@@ -41,13 +46,15 @@ export default function AuthForm({ mode, nextPath = "/workspace", initialError }
       return;
     }
 
-    if (!email.trim() || !password) {
-      setError("Please enter your email address and password.");
+    const emailError = validateAuthEmail(email);
+    if (emailError) {
+      setError(emailError);
       return;
     }
 
-    if (mode === "signup" && password.length < 6) {
-      setError("Password must be at least 6 characters long.");
+    const passwordError = validateAuthPassword(password);
+    if (passwordError) {
+      setError(passwordError);
       return;
     }
 
@@ -220,7 +227,7 @@ export default function AuthForm({ mode, nextPath = "/workspace", initialError }
         <div className="h-px flex-1 bg-slate-200" />
       </div>
 
-      <form onSubmit={handleEmailAuth} className="space-y-4">
+      <form onSubmit={handleEmailAuth} noValidate className="space-y-4">
         {mode === "signup" && (
           <div>
             <label
@@ -259,7 +266,7 @@ export default function AuthForm({ mode, nextPath = "/workspace", initialError }
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="founder@example.com"
+              placeholder="name@gmail.com"
               disabled={loading || !isConfigured}
               className="block w-full rounded-xl border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-slate-900 disabled:opacity-60"
             />
@@ -279,10 +286,14 @@ export default function AuthForm({ mode, nextPath = "/workspace", initialError }
               id="auth-password"
               type="password"
               required
-              minLength={6}
+              minLength={MIN_PASSWORD_LENGTH}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder={mode === "signup" ? "At least 6 characters" : "Enter your password"}
+              placeholder={
+                mode === "signup"
+                  ? `At least ${MIN_PASSWORD_LENGTH} characters`
+                  : "Enter your password (min. 8 chars)"
+              }
               disabled={loading || !isConfigured}
               className="block w-full rounded-xl border border-slate-200 bg-slate-50/50 py-2.5 pl-10 pr-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none focus:ring-1 focus:ring-slate-900 disabled:opacity-60"
             />
