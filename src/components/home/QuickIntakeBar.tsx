@@ -5,18 +5,21 @@ import { useRouter } from "next/navigation";
 import { Search, ArrowRight, Sparkles } from "lucide-react";
 
 const SAMPLES = [
-  { label: "🧊 All-Terrain Cooler", sampleKey: "cooler" },
-  { label: "🧾 Creator Invoicing", sampleKey: "creator" },
-  { label: "🩺 Clinic CRM", sampleKey: "clinic" },
+  { label: "All-Terrain Cooler", sampleKey: "cooler" },
+  { label: "Creator Invoicing", sampleKey: "creator" },
+  { label: "Clinic CRM", sampleKey: "clinic" },
 ];
 
 export default function QuickIntakeBar() {
   const router = useRouter();
   const [query, setQuery] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!query.trim()) return;
+    if (!query.trim()) {
+      e.currentTarget.querySelector("input")?.focus();
+      return;
+    }
     router.push(`/idea/new?title=${encodeURIComponent(query.trim())}`);
   };
 
@@ -33,10 +36,12 @@ export default function QuickIntakeBar() {
         <div className="flex items-center gap-3 px-3.5 flex-1 w-full">
           <Search className="h-5 w-5 text-slate-400 shrink-0" />
           <input
+            required
+            aria-label="Startup idea"
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Enter your startup idea (e.g. B2B freight billing, smart cooler)..."
+            placeholder="Describe your startup idea…"
             className="w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
           />
         </div>
@@ -45,7 +50,7 @@ export default function QuickIntakeBar() {
           type="submit"
           className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-6 py-3 text-xs sm:text-sm font-semibold text-white shadow-xs hover:bg-slate-800 transition-all shrink-0"
         >
-          <span>Stress-Test Idea</span>
+          <span>Analyze idea</span>
           <ArrowRight className="h-4 w-4" />
         </button>
       </form>
@@ -54,7 +59,7 @@ export default function QuickIntakeBar() {
       <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs">
         <span className="text-slate-500 font-medium flex items-center gap-1.5">
           <Sparkles className="h-3.5 w-3.5 text-slate-500" />
-          Sample concepts:
+          Try
         </span>
         {SAMPLES.map((sample) => (
           <button

@@ -1,7 +1,9 @@
+"use client";
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 import Container from "./Container";
 import AuthStatusControl from "./AuthStatusControl";
-import { ShieldCheck, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 const links = [
   { href: "/", label: "Home" },
@@ -12,7 +14,8 @@ const links = [
 /**
  * Clean institutional corporate header (Linear / Notion / Stripe style).
  */
-export default function Navbar() {
+export default function Navbar({ motion }: { motion?: React.ReactNode }) {
+  const account = usePathname();
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
       <Container className="flex h-16 items-center justify-between">
@@ -21,7 +24,15 @@ export default function Navbar() {
           className="group flex items-center gap-2.5 shrink-0 transition-opacity hover:opacity-90"
         >
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-white shadow-xs group-hover:bg-slate-800 transition-colors">
-            <ShieldCheck className="h-4.5 w-4.5" />
+            <svg
+              width="34"
+              height="34"
+              viewBox="0 0 34 34"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path d="M1 26 13 5h8L9 26zm11 0L24 5h8L20 26zm11 0 5-9 5 9z" />
+            </svg>
           </div>
           <div className="flex flex-col">
             <span className="font-display text-[15px] font-bold tracking-tight text-slate-900">
@@ -38,6 +49,7 @@ export default function Navbar() {
             {links.map((link) => (
               <Link
                 key={link.href}
+                aria-current={account === link.href ? "page" : undefined}
                 href={link.href}
                 className="shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
               >
@@ -46,7 +58,17 @@ export default function Navbar() {
             ))}
           </nav>
 
-          <AuthStatusControl />
+          {motion}
+          {account === "/login" || account === "/signup" ? (
+            <Link
+              className="text-xs font-semibold mx-2"
+              href={account === "/login" ? "/signup" : "/login"}
+            >
+              {account === "/login" ? "Sign up" : "Sign in"}
+            </Link>
+          ) : (
+            <AuthStatusControl />
+          )}
 
           <Link
             href="/idea/new"

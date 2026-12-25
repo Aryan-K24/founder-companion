@@ -2,9 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { StartupIdea } from "@/lib/types";
-import { getIdeaById } from "@/lib/storage";
 import { loadIdeaByIdHybrid } from "@/lib/cloudStorage";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
 import ReportView from "./ReportView";
 import Link from "next/link";
 import { ArrowLeft, Loader2 } from "lucide-react";
@@ -19,18 +17,6 @@ export default function ReportPageClient({ id }: ReportPageClientProps) {
   const [storageMode, setStorageMode] = useState<"cloud" | "guest">("guest");
 
   useEffect(() => {
-    const local = getIdeaById(id);
-    if (!isSupabaseConfigured()) {
-      setIdea(local || null);
-      setIsOwner(true);
-      setStorageMode("guest");
-      return;
-    }
-
-    if (local) {
-      setIdea(local);
-    }
-
     let active = true;
     loadIdeaByIdHybrid(id).then((res) => {
       if (!active) return;

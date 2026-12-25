@@ -1,4 +1,3 @@
-import Container from "@/components/layout/Container";
 import AuthForm from "@/components/auth/AuthForm";
 
 interface LoginPageProps {
@@ -9,8 +8,6 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const params = await searchParams;
 
   return (
-    <Container className="py-12 sm:py-16">
-      <AuthForm mode="login" nextPath={params.next} initialError={params.error} />
-    </Container>
+    <AuthForm mode="login" nextPath={params.next} initialError={params.error} />
   );
 }

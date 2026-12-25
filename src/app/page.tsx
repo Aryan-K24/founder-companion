@@ -1,16 +1,16 @@
+"use client";
+import { useState } from "react";
+import Field from "@/components/home/Field";
 import Container from "@/components/layout/Container";
 import Link from "next/link";
-import QuickIntakeBar from "@/components/home/QuickIntakeBar";
+import Orbit from "@/components/home/Orbit";
+
 import ProductPreview from "@/components/home/ProductPreview";
 import {
   Lightbulb,
   Compass,
   ArrowRight,
-  ShieldCheck,
-  TrendingUp,
   History,
-  CheckCircle2,
-  XCircle,
   HelpCircle,
   Globe2,
   Target,
@@ -19,60 +19,27 @@ import {
 } from "lucide-react";
 
 export default function HomePage() {
+  const [tab, select] = useState("verdict");
   return (
-    <div className="relative overflow-hidden bg-background">
-      {/* HERO SECTION */}
-      <section className="relative pt-12 pb-16 sm:pt-20 sm:pb-24">
+    <div className="homeMotion">
+      <section className="original">
+        <Field />
+        <div className="world" id="world">
+          <div className="intro">
+            <span>Sample report</span>
+            <h2>
+              See your market
+              <br />
+              from a wider angle.
+            </h2>
+          </div>
+          <div className="field">
+            <Orbit />
+          </div>
+        </div>
         <Container className="flex flex-col items-center text-center">
-          {/* Eyebrow Badge */}
-          <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-100 px-4 py-1.5 text-xs font-semibold text-slate-800 shadow-2xs">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
-            <span>Early-Stage Venture Intelligence · Dual Geography (🇮🇳 India + 🌐 Global)</span>
-          </div>
-
-          {/* Master Headline */}
-          <h1 className="font-display mt-6 max-w-4xl text-3xl font-bold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl text-balance leading-[1.15]">
-            Stress-test your startup concept <br />
-            <span className="text-slate-500 font-normal">
-              before you spend 6 months building.
-            </span>
-          </h1>
-
-          {/* Subtitle */}
-          <p className="mt-5 max-w-2xl text-base sm:text-lg leading-relaxed text-slate-600 text-balance font-normal">
-            Founder Companion provides automated, evidence-based market diligence: mapping live incumbents across India and Global markets, auditing real startup failure autopsies, and uncovering defensible niche beachheads.
-          </p>
-
-          {/* Interactive Quick-Intake Bar */}
-          <div className="mt-8 flex w-full justify-center">
-            <QuickIntakeBar />
-          </div>
-
-          {/* Trust Metric Badges */}
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-slate-600">
-            <div className="flex items-center gap-1.5">
-              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-              <span>Dual-Market Coverage (🇮🇳 India + 🌐 Global)</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-              <span>Verified Real Incumbents (Zero Hallucinations)</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-              <span>The Mom Test Discovery Framework</span>
-            </div>
-          </div>
-
-          {/* Interactive Live Product Preview Container */}
-          <div className="mt-14 w-full flex flex-col items-center">
-            <div className="mb-4 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
-              <span>Interactive Intelligence Report Preview</span>
-              <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] text-slate-800 font-bold">
-                Live Data Simulation
-              </span>
-            </div>
-            <ProductPreview />
+          <div className="reportShell" id="sample" tabIndex={-1}>
+            <ProductPreview activeTab={tab} setActiveTab={select} />
           </div>
         </Container>
       </section>
@@ -82,13 +49,14 @@ export default function HomePage() {
         <Container>
           <div className="text-center max-w-2xl mx-auto mb-14">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Diligence Architecture
+              Research method
             </span>
             <h2 className="font-display mt-2 text-2xl sm:text-3xl font-bold text-slate-900">
-              Structured Research, Not Generic Chat
+              What your report covers
             </h2>
             <p className="mt-3 text-sm text-slate-600">
-              Four specialized analytical engines run parallel queries to stress-test your concept from every angle.
+              Compare alternatives, study past failures, and plan the first
+              customer interviews.
             </p>
           </div>
 
@@ -103,9 +71,12 @@ export default function HomePage() {
                   </div>
                   <div>
                     <h3 className="font-display text-lg font-bold text-slate-900">
-                      Dual-Market Competitor Radar
+                      Competitors in India and abroad
                     </h3>
-                    <p className="text-xs text-slate-500 font-medium">Parallel search across domestic and international ecosystems</p>
+                    <p className="text-xs text-slate-500 font-medium">
+                      Parallel search across domestic and international
+                      ecosystems
+                    </p>
                   </div>
                 </div>
                 <span className="hidden sm:inline-flex rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700">
@@ -114,37 +85,54 @@ export default function HomePage() {
               </div>
 
               <p className="mt-4 text-xs sm:text-sm leading-relaxed text-slate-600">
-                Most tools only search Silicon Valley startups. Founder Companion maps both international market leaders (like Yeti, Stripe, Deel) and Indian domestic incumbents (like Milton, Razorpay, Practo) to evaluate real unit economics and local distribution moats.
+                Most tools only search Silicon Valley startups. Founder
+                Companion maps both international market leaders (like Yeti,
+                Stripe, Deel) and Indian domestic incumbents (like Milton,
+                Razorpay, Practo) to evaluate real unit economics and local
+                distribution moats.
               </p>
 
               <div className="mt-5 grid grid-cols-2 gap-3 text-xs">
                 <div className="rounded-xl border border-slate-200 bg-white p-3.5">
-                  <span className="font-bold text-slate-900 block">🌐 Global Incumbents</span>
-                  <span className="text-slate-600 text-[11px] mt-0.5 block">Distribution moats, enterprise compliance & global pricing scale.</span>
+                  <span className="font-bold text-slate-900 block">
+                    🌐 Global Incumbents
+                  </span>
+                  <span className="text-slate-600 text-[11px] mt-0.5 block">
+                    Distribution moats, enterprise compliance & global pricing
+                    scale.
+                  </span>
                 </div>
                 <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-3.5">
-                  <span className="font-bold text-amber-950 block">🇮🇳 Indian Market Leaders</span>
-                  <span className="text-amber-900/90 text-[11px] mt-0.5 block">Tier 1–3 retail density, price sensitivity & domestic supply chains.</span>
+                  <span className="font-bold text-amber-950 block">
+                    🇮🇳 Indian Market Leaders
+                  </span>
+                  <span className="text-amber-900/90 text-[11px] mt-0.5 block">
+                    Tier 1–3 retail density, price sensitivity & domestic supply
+                    chains.
+                  </span>
                 </div>
               </div>
             </div>
 
-            {/* Bento Box 2: Post-Mortem Autopsy Engine (Span 1) */}
+            {/* Bento Box 2: Why similar startups failed (Span 1) */}
             <div className="rounded-2xl border border-slate-200 bg-slate-50/50 p-7 shadow-xs flex flex-col justify-between">
               <div>
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white shadow-xs mb-4">
                   <History className="h-5 w-5" />
                 </div>
                 <h3 className="font-display text-lg font-bold text-slate-900">
-                  Post-Mortem Autopsy Engine
+                  Why similar startups failed
                 </h3>
                 <p className="mt-2 text-xs sm:text-sm leading-relaxed text-slate-600">
-                  Scours archives of failed venture-backed startups and crowdfunded projects. Uncovers exact capital burned, customer churn metrics, and fatal traps.
+                  Scours archives of failed venture-backed startups and
+                  crowdfunded projects. Uncovers exact capital burned, customer
+                  churn metrics, and fatal traps.
                 </p>
               </div>
 
               <div className="mt-5 rounded-xl border border-rose-200 bg-rose-50/60 p-3 text-[11px] text-rose-950 font-medium">
-                Example: Coolest Cooler burned $13M (~₹108 Cr) on custom electric motors and mold tooling before bankruptcy.
+                Example: Coolest Cooler burned $13M (~₹108 Cr) on custom
+                electric motors and mold tooling before bankruptcy.
               </div>
             </div>
 
@@ -155,15 +143,18 @@ export default function HomePage() {
                   <Target className="h-5 w-5" />
                 </div>
                 <h3 className="font-display text-lg font-bold text-slate-900">
-                  The Mom Test Discovery
+                  Customer interviews
                 </h3>
                 <p className="mt-2 text-xs sm:text-sm leading-relaxed text-slate-600">
-                  Formulates non-leading interview questions based on Rob Fitzpatrick&apos;s customer discovery framework. Never ask &ldquo;Would you buy?&rdquo;—interrogate past actions.
+                  Formulates non-leading interview questions based on Rob
+                  Fitzpatrick&apos;s customer discovery framework. Never ask
+                  &ldquo;Would you buy?&rdquo;—interrogate past actions.
                 </p>
               </div>
 
               <div className="mt-5 rounded-xl border border-slate-200 bg-white p-3 text-[11px] text-slate-800 font-medium">
-                Generates verbatim prompts to ask customers tomorrow morning without revealing your solution.
+                Generates verbatim prompts to ask customers tomorrow morning
+                without revealing your solution.
               </div>
             </div>
 
@@ -175,14 +166,19 @@ export default function HomePage() {
                 </div>
                 <div>
                   <h3 className="font-display text-lg font-bold text-slate-900">
-                    Asymmetric Market Wedge Synthesizer
+                    Underserved customers
                   </h3>
-                  <p className="text-xs text-slate-500 font-medium">How newcomers bypass entrenched incumbents</p>
+                  <p className="text-xs text-slate-500 font-medium">
+                    How newcomers bypass entrenched incumbents
+                  </p>
                 </div>
               </div>
 
               <p className="mt-4 text-xs sm:text-sm leading-relaxed text-slate-600">
-                You cannot out-spend market leaders on paid ads or out-scale them on Day 1. Founder Companion pinpoints underserved customer niches where incumbents are too bulky or slow to compete, giving you a defensible beachhead.
+                You cannot out-spend market leaders on paid ads or out-scale
+                them on Day 1. Founder Companion pinpoints underserved customer
+                niches where incumbents are too bulky or slow to compete, giving
+                you a defensible beachhead.
               </p>
 
               <div className="mt-5 flex flex-wrap items-center gap-3 text-xs">
@@ -201,128 +197,6 @@ export default function HomePage() {
         </Container>
       </section>
 
-      {/* WHY GENERIC AI CHATBOTS FAIL MATRIX */}
-      <section className="py-16 sm:py-24">
-        <Container>
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              The Reality Check
-            </span>
-            <h2 className="font-display mt-2 text-2xl sm:text-3xl font-bold text-slate-900">
-              Why Generic AI Chatbots Fail Founders
-            </h2>
-            <p className="mt-3 text-sm text-slate-600">
-              Standard chatbots are trained to be agreeable conversational assistants. Founder Companion operates as an objective investment committee.
-            </p>
-          </div>
-
-          <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-xs">
-            <table className="w-full text-left text-xs sm:text-sm">
-              <thead>
-                <tr className="border-b border-slate-200 bg-slate-50/90 text-slate-900 font-bold">
-                  <th className="p-4 sm:p-5">Validation Factor</th>
-                  <th className="p-4 sm:p-5 text-slate-500">Generic AI Chatbots (ChatGPT / Claude)</th>
-                  <th className="p-4 sm:p-5 text-slate-900 bg-slate-100/70 border-l border-slate-200">
-                    Founder Companion
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                <tr>
-                  <td className="p-4 sm:p-5 font-semibold text-slate-900">
-                    Feedback Stance
-                  </td>
-                  <td className="p-4 sm:p-5 text-slate-600">
-                    <div className="flex items-center gap-1.5 text-rose-700 font-medium">
-                      <XCircle className="h-4 w-4 shrink-0" />
-                      <span>Polite cheerleader; validates flawed ideas to please user</span>
-                    </div>
-                  </td>
-                  <td className="p-4 sm:p-5 bg-slate-50/40 border-l border-slate-200 text-slate-800">
-                    <div className="flex items-center gap-1.5 text-slate-900 font-semibold">
-                      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-                      <span>Rigorous investment reality check; highlights fatal flaws</span>
-                    </div>
-                  </td>
-                </tr>
-
-                <tr>
-                  <td className="p-4 sm:p-5 font-semibold text-slate-900">
-                    Competitor Intelligence
-                  </td>
-                  <td className="p-4 sm:p-5 text-slate-600">
-                    <div className="flex items-center gap-1.5 text-rose-700 font-medium">
-                      <XCircle className="h-4 w-4 shrink-0" />
-                      <span>Hallucinates non-existent startups or vague names</span>
-                    </div>
-                  </td>
-                  <td className="p-4 sm:p-5 bg-slate-50/40 border-l border-slate-200 text-slate-800">
-                    <div className="flex items-center gap-1.5 text-slate-900 font-semibold">
-                      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-                      <span>100% verified real companies with live URLs & moats</span>
-                    </div>
-                  </td>
-                </tr>
-
-                <tr>
-                  <td className="p-4 sm:p-5 font-semibold text-slate-900">
-                    Geographic Coverage
-                  </td>
-                  <td className="p-4 sm:p-5 text-slate-600">
-                    <div className="flex items-center gap-1.5 text-rose-700 font-medium">
-                      <XCircle className="h-4 w-4 shrink-0" />
-                      <span>Heavy US Silicon Valley bias; ignores local ecosystems</span>
-                    </div>
-                  </td>
-                  <td className="p-4 sm:p-5 bg-slate-50/40 border-l border-slate-200 text-slate-800">
-                    <div className="flex items-center gap-1.5 text-slate-900 font-semibold">
-                      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-                      <span>Dual-market intelligence: 🇮🇳 India Incumbents + 🌐 Global Giants</span>
-                    </div>
-                  </td>
-                </tr>
-
-                <tr>
-                  <td className="p-4 sm:p-5 font-semibold text-slate-900">
-                    Historical Precedents
-                  </td>
-                  <td className="p-4 sm:p-5 text-slate-600">
-                    <div className="flex items-center gap-1.5 text-rose-700 font-medium">
-                      <XCircle className="h-4 w-4 shrink-0" />
-                      <span>No knowledge of dead startups or failed Kickstarter campaigns</span>
-                    </div>
-                  </td>
-                  <td className="p-4 sm:p-5 bg-slate-50/40 border-l border-slate-200 text-slate-800">
-                    <div className="flex items-center gap-1.5 text-slate-900 font-semibold">
-                      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-                      <span>Real post-mortems with capital burned & root-cause failure traps</span>
-                    </div>
-                  </td>
-                </tr>
-
-                <tr>
-                  <td className="p-4 sm:p-5 font-semibold text-slate-900">
-                    Customer Discovery
-                  </td>
-                  <td className="p-4 sm:p-5 text-slate-600">
-                    <div className="flex items-center gap-1.5 text-rose-700 font-medium">
-                      <XCircle className="h-4 w-4 shrink-0" />
-                      <span>Leading questions like &ldquo;Would you buy this software?&rdquo;</span>
-                    </div>
-                  </td>
-                  <td className="p-4 sm:p-5 bg-slate-50/40 border-l border-slate-200 text-slate-800">
-                    <div className="flex items-center gap-1.5 text-slate-900 font-semibold">
-                      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-                      <span>The Mom Test behavioral prompts investigating past actions</span>
-                    </div>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </Container>
-      </section>
-
       {/* TWO STARTING PATHWAYS */}
       <section className="border-t border-slate-200 bg-white py-16 sm:py-24">
         <Container>
@@ -331,7 +205,8 @@ export default function HomePage() {
               Two Ways to Begin
             </h2>
             <p className="mt-2 text-sm text-slate-600">
-              Whether you already have a product solution in mind or you observed an acute industry problem.
+              Whether you already have a product solution in mind or you
+              observed an acute industry problem.
             </p>
           </div>
 
@@ -351,7 +226,9 @@ export default function HomePage() {
                   &ldquo;I have a concrete Idea&rdquo;
                 </h3>
                 <p className="mt-2.5 text-xs sm:text-sm leading-relaxed text-slate-600">
-                  You already know what you plan to build. Input your target audience, current customer workarounds, and monetization model to discover blind spots and competitive moats.
+                  You already know what you plan to build. Input your target
+                  audience, current customer workarounds, and monetization model
+                  to discover blind spots and competitive moats.
                 </p>
               </div>
               <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-slate-900 group-hover:underline">
@@ -374,7 +251,9 @@ export default function HomePage() {
                   &ldquo;I have an observed Problem&rdquo;
                 </h3>
                 <p className="mt-2.5 text-xs sm:text-sm leading-relaxed text-slate-600">
-                  You spotted an acute industry friction point but don&apos;t know the software shape yet. Explore market gaps and discover viable business model pathways.
+                  You spotted an acute industry friction point but don&apos;t
+                  know the software shape yet. Explore market gaps and discover
+                  viable business model pathways.
                 </p>
               </div>
               <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-slate-900 group-hover:underline">
@@ -396,7 +275,8 @@ export default function HomePage() {
               Frequently Asked Questions
             </h2>
             <p className="mt-2 text-sm text-slate-600">
-              Everything you need to know about our research methodology and data verification.
+              Everything you need to know about our research methodology and
+              data verification.
             </p>
           </div>
 
@@ -404,10 +284,13 @@ export default function HomePage() {
             <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs">
               <h4 className="font-bold text-sm sm:text-base text-slate-900 flex items-center gap-2">
                 <HelpCircle className="h-4 w-4 text-slate-500 shrink-0" />
-                How does Founder Companion avoid AI hallucinations in competitor research?
+                How does Founder Companion avoid AI hallucinations in competitor
+                research?
               </h4>
               <p className="mt-2 pl-6 text-xs sm:text-sm leading-relaxed text-slate-600">
-                Unlike standard chat models that invent realistic-sounding startup names, Founder Companion executes three parallel live web queries (Tavily search engines) specifically targeting verified active companies in Global and Indian registries, verified Kickstarter/Indiegogo campaigns, and venture post-mortem archives.
+                The full app searches for competitors and published case
+                studies. Check the linked sources before relying on a finding.
+                This preview uses a built-in example.
               </p>
             </div>
 
@@ -417,17 +300,28 @@ export default function HomePage() {
                 Why is dual Global and Indian market intelligence important?
               </h4>
               <p className="mt-2 pl-6 text-xs sm:text-sm leading-relaxed text-slate-600">
-                Early-stage founders often benchmark only against US-based unicorns (like Stripe or Yeti) while ignoring local market dynamics and domestic giants (like Razorpay, Milton, or Practo). Founder Companion analyzes both global market leaders and regional incumbents to provide realistic unit economics and distribution channels.
+                Early-stage founders often benchmark only against US-based
+                unicorns (like Stripe or Yeti) while ignoring local market
+                dynamics and domestic giants (like Razorpay, Milton, or Practo).
+                Founder Companion analyzes both global market leaders and
+                regional incumbents to provide realistic unit economics and
+                distribution channels.
               </p>
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs">
               <h4 className="font-bold text-sm sm:text-base text-slate-900 flex items-center gap-2">
                 <Target className="h-4 w-4 text-slate-500 shrink-0" />
-                What is &ldquo;The Mom Test&rdquo; and why is it included in every report?
+                What is &ldquo;The Mom Test&rdquo; and why is it included in
+                every report?
               </h4>
               <p className="mt-2 pl-6 text-xs sm:text-sm leading-relaxed text-slate-600">
-                Created by Rob Fitzpatrick, <em>The Mom Test</em> is the gold standard for startup customer discovery. Most founders ask &ldquo;Would you buy this?&rdquo; which produces false positives because people are polite. Founder Companion generates questions that interrogate past behavioral commitments, financial spending, and actual headaches.
+                Created by Rob Fitzpatrick, <em>The Mom Test</em> is the gold
+                standard for startup customer discovery. Most founders ask
+                &ldquo;Would you buy this?&rdquo; which produces false positives
+                because people are polite. Founder Companion generates questions
+                that interrogate past behavioral commitments, financial
+                spending, and actual headaches.
               </p>
             </div>
 
@@ -437,7 +331,11 @@ export default function HomePage() {
                 Does this work for physical hardware and consumer products?
               </h4>
               <p className="mt-2 pl-6 text-xs sm:text-sm leading-relaxed text-slate-600">
-                Yes. Founder Companion includes specialized domain intelligence for physical hardware, consumer gear, and manufacturing concepts. It audits tooling mold costs, dimensional freight weight penalties, minimum order quantities (MOQs), and consumer replacement cycles alongside software metrics.
+                Yes. Founder Companion includes specialized domain intelligence
+                for physical hardware, consumer gear, and manufacturing
+                concepts. It audits tooling mold costs, dimensional freight
+                weight penalties, minimum order quantities (MOQs), and consumer
+                replacement cycles alongside software metrics.
               </p>
             </div>
           </div>
@@ -447,12 +345,13 @@ export default function HomePage() {
       {/* FINAL CALL TO ACTION (Obsidian Card) */}
       <section className="pb-20">
         <Container>
-          <div className="rounded-2xl border border-slate-800 bg-slate-900 p-8 sm:p-14 text-center text-white shadow-xl">
+          <div className="closingCard rounded-2xl border p-8 sm:p-14 text-center">
             <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight">
-              Stop guessing. Validate your concept today.
+              Stop guessing. <em>Validate your concept.</em>
             </h2>
             <p className="mx-auto mt-4 max-w-xl text-xs sm:text-base text-slate-300 leading-relaxed">
-              Join founders stress-testing their product assumptions against real market incumbents and past post-mortems before writing a single line of code.
+              Compare your idea with existing products and decide which
+              assumptions to test first.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -474,6 +373,19 @@ export default function HomePage() {
           </div>
         </Container>
       </section>
+      <p className="pb-6 text-center text-xs text-slate-500">
+        Globe adapted from Natural Earth and{" "}
+        <a href="https://www.geonames.org/" className="underline">
+          GeoNames
+        </a>{" "}
+        ·{" "}
+        <a
+          href="https://creativecommons.org/licenses/by/4.0/"
+          className="underline"
+        >
+          CC BY 4.0
+        </a>
+      </p>
     </div>
   );
 }

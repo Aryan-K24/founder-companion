@@ -10,15 +10,15 @@ vi.mock("next/navigation", () => ({
 }));
 
 describe("ReportPageClient Component", () => {
-  it("shows not found state when idea does not exist", () => {
+  it("shows not found state when idea does not exist", async () => {
     render(<ReportPageClient id="non-existent-id" />);
-    expect(screen.getByText(/Idea Not Found/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Idea Not Found/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Back to Workspace/i })).toBeInTheDocument();
   });
 
-  it("renders seed idea report when valid seed ID is provided", () => {
+  it("renders seed idea report when valid seed ID is provided", async () => {
     render(<ReportPageClient id="seed-1" />);
-    expect(screen.getByText(/AI Invoicing for Freelance Creators/i)).toBeInTheDocument();
+    expect(await screen.findByText(/AI Invoicing for Freelance Creators/i)).toBeInTheDocument();
     expect(screen.getAllByText(/Deel/i).length).toBeGreaterThan(0);
   });
 });

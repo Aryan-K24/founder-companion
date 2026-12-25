@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { StartupIdea, IdeaStatus } from "@/lib/types";
-import { getStoredIdeas } from "@/lib/storage";
 import {
   loadWorkspaceIdeas,
   updateIdeaStatusHybrid,
@@ -34,15 +33,11 @@ export default function WorkspaceView() {
   const supabaseEnabled = isSupabaseConfigured();
 
   useEffect(() => {
-    setIdeas(getStoredIdeas());
-    setIsLoaded(true);
-
-    if (!supabaseEnabled) return;
-
     let active = true;
     loadWorkspaceIdeas().then((res) => {
       if (!active) return;
       setIdeas(res.ideas);
+      setIsLoaded(true);
       setMode(res.mode);
       setUserEmail(res.userEmail);
     });

@@ -4,11 +4,11 @@ import WorkspaceView from "@/components/workspace/WorkspaceView";
 
 export default function WorkspacePage() {
   return (
-    <Container className="py-10">
+    <Container className="board-page py-10">
       <PageHeader
-        eyebrow="Triage Workspace"
-        title="Startup Portfolio & Triage Board"
-        description="Manage and filter your concepts across lifecycle stages. Identify critical vulnerabilities early, archive unviable ideas, and focus capital on high-conviction opportunities."
+        eyebrow="Workspace"
+        title="Your startup portfolio"
+        description="Compare your ideas and track which ones to pursue, review or retire."
       />
 
       <div className="mt-8">

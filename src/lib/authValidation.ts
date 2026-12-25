@@ -45,8 +45,19 @@ export function validateAuthEmail(rawEmail: string): string | null {
   }
 
   const [local, domain] = parts;
+  if (
+    email.length > 254 ||
+    local.length > 64 ||
+    domain.split(".").some((label) => label.length > 63)
+  )
+    return "This email address is too long.";
 
-  if (!local || local.startsWith(".") || local.endsWith(".") || local.includes("..")) {
+  if (
+    !local ||
+    local.startsWith(".") ||
+    local.endsWith(".") ||
+    local.includes("..")
+  ) {
     return "Please enter a valid email address before the '@' symbol.";
   }
 
@@ -70,7 +81,11 @@ export function validateAuthEmail(rawEmail: string): string | null {
   }
 
   for (const label of domainLabels) {
-    if (!/^[a-z0-9-]+$/.test(label) || label.startsWith("-") || label.endsWith("-")) {
+    if (
+      !/^[a-z0-9-]+$/.test(label) ||
+      label.startsWith("-") ||
+      label.endsWith("-")
+    ) {
       return "Please enter a proper email domain (e.g. gmail.com, outlook.com, hotmail.com, or yahoo.com).";
     }
   }
@@ -97,7 +112,7 @@ export function validateAuthPassword(password: string): string | null {
   if (!password) {
     return "Please enter your password.";
   }
-  if (password.length < MIN_PASSWORD_LENGTH) {
+  if (Array.from(password).length < MIN_PASSWORD_LENGTH) {
     return `Password must be at least ${MIN_PASSWORD_LENGTH} characters long.`;
   }
   return null;
