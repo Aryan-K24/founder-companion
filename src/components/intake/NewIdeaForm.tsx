@@ -60,6 +60,15 @@ const SAMPLE_PRESETS: Record<
   },
 };
 
+function stripDefaultPlaceholder(value?: string): string {
+  const trimmed = value?.trim() || "";
+  const lower = trimmed.toLowerCase();
+  if (lower === "not specified" || lower === "not specified yet") {
+    return "";
+  }
+  return value || "";
+}
+
 export default function NewIdeaForm() {
   const router = useRouter();
   const [track, setTrack] = useState<IdeaTrack>("idea");
@@ -111,9 +120,9 @@ export default function NewIdeaForm() {
             } else {
               setPitch(existing.pitch || "");
             }
-            setTargetCustomer(existing.targetCustomer || "");
-            setCurrentWorkaround(existing.currentWorkaround || "");
-            setMonetization(existing.monetization || "");
+            setTargetCustomer(stripDefaultPlaceholder(existing.targetCustomer));
+            setCurrentWorkaround(stripDefaultPlaceholder(existing.currentWorkaround));
+            setMonetization(stripDefaultPlaceholder(existing.monetization));
             return;
           }
         }

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import NewIdeaForm from "./NewIdeaForm";
+import { saveIdea } from "@/lib/storage";
 
 // Mock next/navigation
 vi.mock("next/navigation", () => ({
@@ -114,5 +115,29 @@ describe("NewIdeaForm Component", () => {
     );
 
     vi.unstubAllGlobals();
+  });
+
+  it("clears 'Not specified' placeholder defaults when loading a saved pivot idea", async () => {
+    saveIdea({
+      id: "pivot-test-123",
+      track: "idea",
+      title: "StreetWear Resale (Pivot)",
+      pitch: "Verified sneaker resale marketplace",
+      targetCustomer: "Sneaker collectors",
+      currentWorkaround: "Not specified",
+      monetization: "Not specified yet",
+      status: "under_review",
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    });
+
+    window.history.replaceState({}, "", "/idea/new?ideaId=pivot-test-123");
+    render(<NewIdeaForm />);
+
+    expect(await screen.findByDisplayValue("StreetWear Resale (Pivot)")).toBeInTheDocument();
+    expect(screen.getByLabelText(/Current workaround/i)).toHaveValue("");
+    expect(screen.getByLabelText(/Revenue model/i)).toHaveValue("");
+
+    window.history.replaceState({}, "", "/");
   });
 });

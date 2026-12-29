@@ -38,15 +38,15 @@ export default function Orbit() {
     // Cache inverse perspective ray/sphere intersections. Rotation only shifts longitude.
     function resize() {
       if (!texture || closed) return;
-      const box = canvas.getBoundingClientRect(),
-        scale = Math.min(devicePixelRatio, 1500 / box.width, 1.7);
-      if (
-        w === Math.round(box.width * scale) &&
-        h === Math.round(box.height * scale)
-      )
-        return;
-      w = canvas.width = Math.round(box.width * scale);
-      h = canvas.height = Math.round(box.height * scale);
+      const box = canvas.getBoundingClientRect();
+      if (box.width <= 0 || box.height <= 0) return;
+      const scale = Math.min(devicePixelRatio, 1500 / box.width, 1.7);
+      const nextW = Math.round(box.width * scale);
+      const nextH = Math.round(box.height * scale);
+      if (nextW <= 0 || nextH <= 0) return;
+      if (w === nextW && h === nextH) return;
+      w = canvas.width = nextW;
+      h = canvas.height = nextH;
       R = Math.min(0.48 * w, h * 0.74);
       cy = R + h * 0.09;
       buffer = ctx.createImageData(w, h);
