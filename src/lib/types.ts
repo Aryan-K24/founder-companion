@@ -13,7 +13,9 @@ export type VerdictType =
 export type ProductCategory =
   | "physical_hardware"
   | "software_saas"
-  | "marketplace_service";
+  | "marketplace_service"
+  | "construction_real_estate"
+  | "commerce_retail";
 
 export interface DealbreakerFlag {
   flag: string;

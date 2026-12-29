@@ -24,6 +24,9 @@ export async function GET(_req: NextRequest, context: RouteContext) {
     .maybeSingle();
 
   if (error) {
+    if (error.code === "42501") {
+      return NextResponse.json({ idea: null }, { status: 404 });
+    }
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
@@ -92,6 +95,9 @@ export async function PATCH(req: NextRequest, context: RouteContext) {
     .maybeSingle();
 
   if (error) {
+    if (error.code === "42501") {
+      return NextResponse.json({ idea: null }, { status: 404 });
+    }
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
@@ -127,6 +133,9 @@ export async function DELETE(_req: NextRequest, context: RouteContext) {
     .eq("user_id", user.id);
 
   if (error) {
+    if (error.code === "42501") {
+      return NextResponse.json({ idea: null }, { status: 404 });
+    }
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 

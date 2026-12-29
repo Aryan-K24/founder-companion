@@ -145,7 +145,7 @@ export default function WorkspaceView() {
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteId(idea.id)}
-                        className="text-zinc-400 opacity-0 transition-opacity hover:text-rose-600 group-hover:opacity-100 focus:opacity-100"
+                        className="text-zinc-400 opacity-70 transition-opacity hover:text-rose-600 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100"
                         aria-label={`Delete ${idea.title}`}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -168,22 +168,22 @@ export default function WorkspaceView() {
                 </div>
 
                 {/* Footer Controls */}
-                <div className="mt-4 flex items-center justify-between border-t border-zinc-200/80 pt-3 text-xs">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-200/80 pt-3 text-xs">
                   {hasReport ? (
                     <Link
                       href={`/idea/${idea.id}/report`}
-                      className="inline-flex items-center gap-1 font-semibold text-zinc-900 hover:underline"
+                      className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 font-semibold text-zinc-900 hover:underline"
                     >
                       <span>View Analysis</span>
-                      <ArrowRight className="h-3 w-3" />
+                      <ArrowRight className="h-3 w-3 shrink-0" />
                     </Link>
                   ) : (
                     <Link
                       href={`/idea/new?ideaId=${encodeURIComponent(idea.id)}`}
-                      className="inline-flex items-center gap-1 text-amber-700 font-semibold hover:underline"
+                      className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-amber-700 font-semibold hover:underline"
                     >
                       <span>Needs Analysis</span>
-                      <ArrowRight className="h-3 w-3" />
+                      <ArrowRight className="h-3 w-3 shrink-0" />
                     </Link>
                   )}
 
@@ -194,11 +194,11 @@ export default function WorkspaceView() {
                       handleStatusChange(idea.id, e.target.value as IdeaStatus)
                     }
                     aria-label={`Change stage for ${idea.title}`}
-                    className="rounded-lg border border-zinc-200 bg-white px-2 py-1 text-[11px] font-medium text-zinc-700 shadow-2xs focus:border-zinc-900 focus:outline-none"
+                    className="shrink-0 max-w-full rounded-lg border border-zinc-200 bg-white px-2 py-1 text-[11px] font-medium text-zinc-700 shadow-2xs focus:border-zinc-900 focus:outline-none"
                   >
                     <option value="under_review">Under Review</option>
                     <option value="active_pursuit">Active Pursuit</option>
-                    <option value="killed">Archived (Graveyard)</option>
+                    <option value="killed">Archived</option>
                   </select>
                 </div>
               </div>

@@ -182,12 +182,16 @@ export default function ReportView({
 
   const badge = getVerdictBadge(report.verdict);
   const isHardware = report.productCategory === "physical_hardware";
+  const categoryLabels: Record<string, string> = {
+    physical_hardware: "Physical Product / Hardware",
+    construction_real_estate: "Construction & Field Ops",
+    marketplace_service: "Marketplace / Service",
+    commerce_retail: "Retail / Consumer Brand",
+    software_saas: "Software / SaaS",
+  };
   const categoryLabel =
-    report.productCategory === "physical_hardware"
-      ? "Physical Product / Hardware"
-      : report.productCategory === "marketplace_service"
-        ? "Service / Marketplace"
-        : "Software / SaaS";
+    (report.productCategory && categoryLabels[report.productCategory]) ||
+    "Business Concept";
 
   return (
     <div className="analysis-page space-y-6">

@@ -14,7 +14,14 @@ export default function MotionShell({
   const path = usePathname();
   const [paused, pause] = useState(false);
   const [intro, setIntro] = useState(false);
-  const finish = useCallback(() => setIntro(false), []);
+  const finish = useCallback(() => {
+    try {
+      sessionStorage.setItem("fc_intro_seen", "1");
+    } catch {
+      // Ignore storage errors in restricted contexts
+    }
+    setIntro(false);
+  }, []);
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => {
@@ -23,16 +30,29 @@ export default function MotionShell({
     };
     const frame = requestAnimationFrame(() => {
       update();
+      let seenInSession = false;
+      try {
+        seenInSession = sessionStorage.getItem("fc_intro_seen") === "1";
+      } catch {
+        seenInSession = false;
+      }
       if (
         location.pathname === "/" &&
         !media.matches &&
+        !seenInSession &&
         (
           performance.getEntriesByType(
             "navigation",
           )[0] as PerformanceNavigationTiming
         )?.type !== "back_forward"
-      )
+      ) {
+        try {
+          sessionStorage.setItem("fc_intro_seen", "1");
+        } catch {
+          // Ignore storage errors
+        }
         setIntro(true);
+      }
     });
     media.addEventListener("change", update);
     return () => {

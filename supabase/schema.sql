@@ -23,6 +23,11 @@ create table if not exists public.ideas (
 create index if not exists ideas_user_id_updated_idx
   on public.ideas (user_id, updated_at desc);
 
+-- Grant schema and table access (RLS policies below still enforce ownership/public flags)
+grant usage on schema public to anon, authenticated;
+grant select on public.ideas to anon;
+grant all on public.ideas to authenticated;
+
 -- Enable Row Level Security (RLS)
 alter table public.ideas enable row level security;
 

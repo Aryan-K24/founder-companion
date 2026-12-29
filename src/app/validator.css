@@ -62,6 +62,9 @@ a {
     color 0.2s,
     border-color 0.2s;
 }
+html {
+  scroll-padding-top: 96px;
+}
 header.sticky {
   background: #070708f5;
   border-color: #ffffff12;
@@ -283,6 +286,9 @@ header.sticky a.bg-slate-900 {
   }
 }
 @media (max-width: 820px) {
+  html {
+    scroll-padding-top: 120px;
+  }
   header.sticky > div {
     padding: 12px 16px 52px;
     height: auto;
@@ -326,21 +332,37 @@ header.sticky a.bg-slate-900 {
   }
 }
 @media (max-width: 640px) {
+  header.sticky > div {
+    padding: 10px 12px 48px;
+    gap: 6px;
+  }
   header.sticky .font-display {
-    font-size: 15px;
+    font-size: 13px;
+    white-space: nowrap;
   }
   header.sticky .group {
-    gap: 4px;
+    gap: 5px;
+    min-width: 0;
   }
   header.sticky .group > div:first-child {
-    width: 24px;
+    width: 22px;
+    height: 22px;
   }
   header.sticky a.text-xs {
-    font-size: 12px;
+    font-size: 11px;
     margin: 0;
+    padding: 6px 8px;
+    white-space: nowrap;
   }
   header.sticky a.bg-slate-900 {
-    padding: 9px;
+    padding: 7px 10px;
+    font-size: 11px;
+    margin-left: 4px;
+    white-space: nowrap;
+  }
+  header.sticky nav a {
+    padding: 6px 8px;
+    font-size: 12px;
   }
   header.sticky a.bg-slate-900 svg,
   .pins svg:last-child,
@@ -1533,7 +1555,7 @@ html:has(.liftoff) {
   color: #ffad84;
 }
 .accountBody {
-  padding: 36px clamp(24px, 5vw, 80px);
+  padding: 26px clamp(24px, 4.5vw, 68px);
   display: grid;
   align-items: center;
   background: radial-gradient(ellipse at 100% 0, #381c145e, transparent 65%);
@@ -1545,7 +1567,7 @@ html:has(.liftoff) {
 }
 .studio main .accountInner h1 {
   font:
-    400 clamp(43px, 4vw, 58px)/1.08 Aphelion,
+    400 clamp(38px, 3.6vw, 52px)/1.08 Aphelion,
     Georgia,
     serif;
   letter-spacing: -0.025em;
@@ -1554,7 +1576,7 @@ html:has(.liftoff) {
 .accountInner > p {
   font-size: 14px;
   color: #d0ad9d;
-  margin: 8px 0 21px;
+  margin: 6px 0 16px;
 }
 .accountPage a {
   color: #ffa278;
@@ -1579,7 +1601,7 @@ html:has(.liftoff) {
   margin-right: 4px;
 }
 .accountInner .entry {
-  margin-bottom: 15px;
+  margin-bottom: 11px;
 }
 .accountInner .entry label {
   display: flex;
@@ -1674,12 +1696,12 @@ html:has(.liftoff) {
 }
 .authSubmit,
 .oauth {
-  height: 47px;
+  height: 44px;
   border-radius: 12px;
   font-weight: 700;
 }
 .authSubmit {
-  margin-top: 18px;
+  margin-top: 14px;
 }
 .authSubmit:hover {
   transform: translateY(-1px);
@@ -1697,7 +1719,7 @@ html:has(.liftoff) {
   gap: 14px;
   color: #b69482;
   font-size: 12px;
-  margin: 14px 0;
+  margin: 10px 0;
 }
 .divider:before,
 .divider:after {
@@ -1723,7 +1745,7 @@ html:has(.liftoff) {
   color: #c9afa1;
 }
 .guest {
-  margin-top: 21px;
+  margin-top: 14px;
   font-size: 13px;
 }
 @media (max-width: 850px) {

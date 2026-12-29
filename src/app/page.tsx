@@ -237,7 +237,7 @@ export default function HomePage() {
             </Link>
 
             <Link
-              href="/idea/new"
+              href="/idea/new?track=vision"
               className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-slate-50/50 p-8 transition-all hover:border-slate-900 hover:bg-white hover:shadow-md"
             >
               <div>

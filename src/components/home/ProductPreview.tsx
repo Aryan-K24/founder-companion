@@ -281,7 +281,7 @@ export default function ProductPreview({
                   </span>
                 </div>
                 <p className="text-slate-700 pt-1">
-                  <strong>The Seductive Promise:</strong> The &ldquo;Swiss Army
+                  <strong>The Seductive Promise:</strong>{" "}The &ldquo;Swiss Army
                   knife&rdquo; of coolers—featuring built-in blender, waterproof
                   Bluetooth speaker, USB charger, and LED lid lights.
                 </p>

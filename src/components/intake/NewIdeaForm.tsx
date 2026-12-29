@@ -90,6 +90,11 @@ export default function NewIdeaForm() {
         const ideaId = params.get("ideaId");
         const sampleKey = params.get("sample");
         const queryTitle = params.get("title");
+        const queryTrack = params.get("track");
+
+        if (queryTrack === "vision" && active) {
+          setTrack("vision");
+        }
 
         if (ideaId) {
           const { idea: existing } = await loadIdeaByIdHybrid(ideaId);
@@ -170,7 +175,7 @@ export default function NewIdeaForm() {
       pitch: effectivePitch,
       targetCustomer: targetCustomer.trim(),
       currentWorkaround:
-        currentWorkaround.trim() || "Manual effort / Excel spreadsheets",
+        currentWorkaround.trim() || "Not specified",
       monetization: monetization.trim() || "Not specified yet",
       problemStatement:
         track === "vision" ? problemStatement.trim() : undefined,
@@ -396,7 +401,11 @@ export default function NewIdeaForm() {
                   id="monetization"
                   value={monetization}
                   onChange={(e) => setMonetization(e.target.value)}
-                  placeholder="Monthly subscription"
+                  placeholder={
+                    vision
+                      ? "Optional — e.g. project fee, % cut, or leave blank"
+                      : "e.g. One-time sale, 10% commission, project fee, or subscription"
+                  }
                   disabled={loading}
                 />
               </div>

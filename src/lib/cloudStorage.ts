@@ -10,6 +10,7 @@ import {
   clearCustomLocalIdeas,
 } from "./storage";
 import { isSupabaseConfigured } from "./supabase/config";
+import { createBrowserSupabaseClient } from "./supabase/client";
 
 export interface WorkspaceLoadResult {
   ideas: StartupIdea[];
@@ -23,8 +24,20 @@ export interface SingleIdeaLoadResult {
   mode: "cloud" | "guest";
 }
 
+async function hasActiveSession(): Promise<boolean> {
+  if (!isSupabaseConfigured()) return false;
+  const supabase = createBrowserSupabaseClient();
+  if (!supabase) return false;
+  try {
+    const { data } = await supabase.auth.getSession();
+    return Boolean(data.session);
+  } catch {
+    return false;
+  }
+}
+
 export async function loadWorkspaceIdeas(): Promise<WorkspaceLoadResult> {
-  if (!isSupabaseConfigured()) {
+  if (!(await hasActiveSession())) {
     return { ideas: getStoredIdeas(), mode: "guest" };
   }
 
@@ -69,8 +82,14 @@ export async function loadWorkspaceIdeas(): Promise<WorkspaceLoadResult> {
 }
 
 export async function loadIdeaByIdHybrid(id: string): Promise<SingleIdeaLoadResult> {
+  const local = getIdeaById(id) || null;
   if (!isSupabaseConfigured()) {
-    const local = getIdeaById(id) || null;
+    return { idea: local, isOwner: true, mode: "guest" };
+  }
+
+  const signedIn = await hasActiveSession();
+  // Avoid unnecessary network call for local-only guest items when signed out
+  if (!signedIn && local) {
     return { idea: local, isOwner: true, mode: "guest" };
   }
 
@@ -90,12 +109,11 @@ export async function loadIdeaByIdHybrid(id: string): Promise<SingleIdeaLoadResu
     // Fall back to local storage lookup below
   }
 
-  const local = getIdeaById(id) || null;
   return { idea: local, isOwner: true, mode: "guest" };
 }
 
 export async function saveIdeaHybrid(idea: StartupIdea): Promise<"cloud" | "guest"> {
-  if (!isSupabaseConfigured()) {
+  if (!(await hasActiveSession())) {
     saveIdea(idea);
     return "guest";
   }
@@ -119,7 +137,7 @@ export async function saveIdeaHybrid(idea: StartupIdea): Promise<"cloud" | "gues
 
 export async function updateIdeaStatusHybrid(id: string, status: IdeaStatus): Promise<void> {
   updateIdeaStatus(id, status);
-  if (!isSupabaseConfigured()) return;
+  if (!(await hasActiveSession())) return;
 
   try {
     await fetch(`/api/ideas/${encodeURIComponent(id)}`, {
@@ -133,7 +151,7 @@ export async function updateIdeaStatusHybrid(id: string, status: IdeaStatus): Pr
 }
 
 export async function updateIdeaShareHybrid(id: string, isPublic: boolean): Promise<boolean> {
-  if (!isSupabaseConfigured()) return false;
+  if (!(await hasActiveSession())) return false;
 
   try {
     const res = await fetch(`/api/ideas/${encodeURIComponent(id)}`, {
@@ -149,7 +167,7 @@ export async function updateIdeaShareHybrid(id: string, isPublic: boolean): Prom
 
 export async function deleteIdeaHybrid(id: string): Promise<void> {
   deleteIdea(id);
-  if (!isSupabaseConfigured()) return;
+  if (!(await hasActiveSession())) return;
 
   try {
     await fetch(`/api/ideas/${encodeURIComponent(id)}`, {
@@ -161,7 +179,7 @@ export async function deleteIdeaHybrid(id: string): Promise<void> {
 }
 
 export async function seedCloudSamples(): Promise<StartupIdea[]> {
-  if (!isSupabaseConfigured()) return [];
+  if (!(await hasActiveSession())) return [];
 
   const cloned = SEED_IDEAS.map((sample) => ({
     ...sample,

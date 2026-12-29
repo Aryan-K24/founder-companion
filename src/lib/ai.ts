@@ -8,28 +8,71 @@ interface TavilySearchResult {
 
 let lastApiError: string | null = null;
 
+function hasWordMatch(text: string, terms: string[]): boolean {
+  return terms.some((term) => {
+    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(`\\b${escaped}\\b`, "i").test(text);
+  });
+}
+
 /**
- * Detect product category from text
+ * Detect business/product category from text using whole-word context matching
+ * so non-SaaS industries are never blindly forced into SaaS or mislabeled as hardware.
  */
 export function detectProductCategory(text: string): ProductCategory {
-  const lower = text.toLowerCase();
-  const hardwareKeywords = [
-    "box", "cooler", "bucket", "drink", "drinks", "bottle", "bottles", "can", "cans",
-    "cold", "ice", "physical", "device", "hardware", "carry", "portable", "lightweight",
-    "fabric", "material", "plastic", "steel", "metal", "container", "gear", "compact",
-    "tool", "pack", "chill", "chilled", "tumbler", "cup", "thermal", "insulated", "gadget"
+  const constructionTerms = [
+    "construction", "contractor", "contractors", "cement", "concrete",
+    "civil", "builder", "builders", "real estate", "architect", "architecture",
+    "renovation", "interior design", "interiors", "site management", "property management",
+    "warehouse", "freight", "trucking", "fleet",
   ];
-
-  if (hardwareKeywords.some((kw) => lower.includes(kw))) {
-    return "physical_hardware";
+  if (hasWordMatch(text, constructionTerms)) {
+    return "construction_real_estate";
   }
 
-  const serviceKeywords = ["agency", "cleaning", "detailing", "coaching", "clinic", "salon", "service", "consulting"];
-  if (serviceKeywords.some((kw) => lower.includes(kw))) {
+  const marketplaceServiceTerms = [
+    "marketplace", "resale", "peer-to-peer", "p2p", "escrow", "consignment",
+    "agency", "cleaning", "detailing", "coaching", "clinic", "salon",
+    "service", "consulting", "catering", "restaurant", "cafe", "rental",
+    "freelance agency", "tutoring", "commission",
+  ];
+  if (hasWordMatch(text, marketplaceServiceTerms)) {
     return "marketplace_service";
   }
 
-  return "software_saas";
+  const softwareSignals = hasWordMatch(text, [
+    "saas", "software", "app", "api", "dashboard", "crm", "erp",
+    "analytics", "automation", "extension", "platform", "bot", "workflow",
+    "invoicing", "payroll",
+  ]);
+
+  const hardwareTerms = [
+    "cooler", "coolers", "thermos", "tumbler", "insulated", "rotomolded",
+    "injection mold", "molds", "wearable", "smart ring", "hardware",
+    "physical product", "consumer gear", "appliance", "gadget", "bottle",
+    "lunchbox", "backpack", "device", "ice chest",
+  ];
+  if (hasWordMatch(text, hardwareTerms) && !softwareSignals) {
+    return "physical_hardware";
+  }
+
+  const retailTerms = [
+    "d2c", "ecommerce", "e-commerce", "clothing brand", "apparel",
+    "skincare", "cosmetics", "snacks", "beverage", "coffee brand",
+    "bakery", "boutique", "merchandise",
+  ];
+  if (hasWordMatch(text, retailTerms)) {
+    return "commerce_retail";
+  }
+
+  if (
+    softwareSignals ||
+    hasWordMatch(text, ["ai", "cloud", "developer", "portal", "tool", "edtech", "fintech"])
+  ) {
+    return "software_saas";
+  }
+
+  return "marketplace_service";
 }
 
 /**
@@ -383,6 +426,99 @@ export function generateFallbackReport(idea: Partial<StartupIdea>): AnalysisRepo
           hypothesis: "Keeping drinks cold for 4+ hours without heavy ice is the primary need.",
           questionToAsk: "How long do you usually need your drinks to stay cold when you are out at the field or on the road?",
           trapToAvoid: "Don't assume how they use it—let them describe their actual game-day schedule.",
+        },
+      ],
+      generatedAt: new Date().toISOString(),
+      isMockFallback: true,
+      apiErrorDetails: lastApiError || undefined,
+    };
+  }
+
+  if (category === "construction_real_estate") {
+    return {
+      verdict: "HIGH_RISK",
+      verdictHeadline: "Construction and field ops run on tight margins and informal WhatsApp/credit relationships—never force heavy subscriptions on day one.",
+      productCategory: "construction_real_estate",
+      bottomLine: {
+        isGoodIdea: "GOOD CONCEPT — HIGH RISK",
+        inPlainEnglish: `Site operators and builders in '${idea.title || idea.pitch}' lose real money to material leakage and unverified paper slips. However, forcing small contractors into monthly software fees fails because they operate project-by-project on thin margins.`,
+        immediateNextStep: "Spend 2 mornings at active residential construction sites observing how material delivery slips and contractor bills are approved today.",
+      },
+      executiveSummary: `For '${idea.title || idea.pitch}':\n\nConstruction and building supply is deeply relationship-driven. Global platforms like Procore charge enterprise contracts, while Indian contractors coordinate almost entirely via WhatsApp photos, paper challans, and 30–60 day supplier credit.\n\nInstead of building bloated project software, focus on procurement margin, verified turnkey contracts, or zero-friction WhatsApp slip verification where value is tied directly to material savings per project.`,
+      dealbreakerFlags: [
+        {
+          flag: "Informal Credit & Cash Relationships",
+          severity: "CRITICAL",
+          reasoning: "Small contractors pick material suppliers based on 30-day credit terms, not software features.",
+        },
+        {
+          flag: "Low Software Willingness to Pay",
+          severity: "HIGH",
+          reasoning: "Field supervisors resist downloading complex apps and abandon tools that slow down unloading trucks.",
+        },
+        {
+          flag: "Thin Project & Supply Margins",
+          severity: "HIGH",
+          reasoning: "Bulk commodities like cement and steel carry razor-thin 2%–5% trade margins unless bundled with value-added logistics.",
+        },
+      ],
+      activeCompetitors: [
+        {
+          name: "Procore",
+          url: "https://www.procore.com",
+          moat: "Global enterprise standard for commercial construction budgets, RFIs, and site compliance.",
+          vulnerability: "Built for multi-million dollar commercial projects; far too expensive and complex for independent residential contractors.",
+          marketPosition: "Global Market Leader (International)",
+        },
+        {
+          name: "Infra.Market",
+          url: "https://infra.market",
+          moat: "Massive Indian B2B building materials supply chain, private-label manufacturing, and institutional credit lines.",
+          vulnerability: "Focused heavily on large developers and infrastructure buyers rather than small Tier-2 residential builders.",
+          marketPosition: "National Market Leader (India)",
+        },
+        {
+          name: "Brick&Bolt",
+          url: "https://www.bricknbolt.com",
+          moat: "Tech-enabled turnkey home construction with milestone-based escrow payments across Indian cities.",
+          vulnerability: "High operational oversight overhead across disparate local sub-contractors.",
+          marketPosition: "Indian Direct Competitor",
+        },
+      ],
+      graveyardStartups: [
+        {
+          name: "Katerra",
+          yearEnded: "2021",
+          fundingBurned: "$2B+ (~₹16,500 Cr+)",
+          seductivePromise: "Promised to vertically integrate modular construction, factories, and tech to build buildings at 50% lower cost.",
+          fatalTrap: "Burned billions trying to own heavy factories and construction execution simultaneously without fixing regional site unpredictability.",
+          sourceUrl: "https://techcrunch.com",
+        },
+        {
+          name: "Zilingo / Arzooo-style B2B Trade Pitfalls",
+          yearEnded: "2023",
+          fundingBurned: "$226M (~₹1,880 Cr)",
+          seductivePromise: "Digitizing fragmented supply chains with instant working capital and B2B procurement.",
+          fatalTrap: "Extending unsecured credit to win vendor adoption led to massive defaults when margins couldn't absorb bad debt.",
+          sourceUrl: "https://inc42.com",
+        },
+      ],
+      survivalWedge: {
+        strategy: "Per-Project Turnkey or Material Margin Model",
+        unfairWedge: "Skip trying to charge monthly software fees upfront. Embed into one painful step—such as verifying truck weights/challans via WhatsApp or bundling site procurement for a fixed per-project fee.",
+        deadlyMistakeToAvoid: "Never offer unsecured credit to contractors just to acquire initial users.",
+        proposedPricingModel: "Global Rate: $150–$300/sq.ft turnkey or 8%–15% management fee | India Rate: ₹1,700–₹2,400/sq.ft turnkey or 2%–4% procurement margin | Day-1 Starter: ₹2,500–₹5,000 per active site or 5% cost-savings fee (avoid SaaS subscriptions unless strictly software).",
+      },
+      momTestQuestions: [
+        {
+          hypothesis: "Material leakage and unverified challans cause measurable financial loss on sites.",
+          questionToAsk: "Think back to your last completed building—where did the biggest discrepancy happen between materials ordered and what actually arrived on site?",
+          trapToAvoid: "Don't ask: 'Would you pay ₹999/month for a site tracking app?'",
+        },
+        {
+          hypothesis: "Contractors settle disputes manually using WhatsApp photos.",
+          questionToAsk: "Can you show me the last WhatsApp group message you used to check a cement or steel delivery?",
+          trapToAvoid: "Don't pitch features—watch what they actually open on their phone.",
         },
       ],
       generatedAt: new Date().toISOString(),
@@ -857,7 +993,16 @@ export async function analyzeStartupIdea(idea: Partial<StartupIdea>): Promise<An
   const category = detectProductCategory(combinedText);
 
   // 1. Gather live market intelligence if Tavily key is present
-  const searchCategoryHint = category === "physical_hardware" ? "physical product cooler gear brand" : "startup companies";
+  const searchCategoryHint =
+    category === "physical_hardware"
+      ? "physical product hardware brand"
+      : category === "construction_real_estate"
+        ? "construction contractors building supply companies"
+        : category === "marketplace_service"
+          ? "marketplace platform service companies"
+          : category === "commerce_retail"
+            ? "d2c retail consumer brand companies"
+            : "software startup companies";
   const [globalCompSearch, indiaCompSearch, graveyardSearch] = await Promise.all([
     searchWeb(`${idea.pitch || idea.title} global international competitors brands market leaders ${searchCategoryHint}`, tavilyKey),
     searchWeb(`${idea.pitch || idea.title} india competitors startups companies inc42 yourstory ${searchCategoryHint}`, tavilyKey),
@@ -876,16 +1021,29 @@ Graveyard / Failure Signals:
 ${graveyardSearch.map((s) => `- ${s.title}: ${s.content} (${s.url})`).join("\n") || "No live failure post-mortems retrieved."}
 `;
 
+  const categoryGuidanceMap: Record<ProductCategory, string> = {
+    physical_hardware:
+      "THIS IS A PHYSICAL PRODUCT / CONSUMER HARDWARE GEAR. DO NOT TALK ABOUT SAAS OR MONTHLY SUBSCRIPTIONS! Focus on manufacturing, tooling molds, COGS, freight weight, unit retail/wholesale pricing in dual currency, and real physical brands.",
+    construction_real_estate:
+      "THIS IS A CONSTRUCTION, REAL ESTATE, OR FIELD OPERATIONS CONCEPT. DO NOT blindly force a monthly SaaS subscription unless the founder explicitly proposes software! Evaluate real construction/supply economics: project contracts, cost-plus contractor fees (8%–15%), per-sq-ft rates, supplier commissions, or zero-friction WhatsApp/field workflows.",
+    marketplace_service:
+      "THIS IS A MARKETPLACE, RESALE PLATFORM, OR SERVICE BUSINESS. DO NOT blindly force SaaS monthly subscriptions! Evaluate transaction take-rates (%), escrow/verification costs, disintermediation risk (buyers/sellers skipping fees), project retainers, or service margins.",
+    commerce_retail:
+      "THIS IS A D2C RETAIL OR CONSUMER BRAND. Evaluate unit retail price, gross margin, logistics/returns (RTO in India), CAC vs repeat order rate—NOT monthly SaaS.",
+    software_saas:
+      "THIS IS A SOFTWARE / SAAS BUSINESS. Only recommend SaaS subscriptions if recurring usage justifies it; contrast realistic global rates vs. lower India PPP pricing (avoid simply multiplying US pricing by 83 if local Indian buyers won't pay $50/mo!).",
+  };
+
   // 2. Formulate Plain-English Ruthless Investment Committee Prompt
   const prompt = `
 You are a top pre-seed venture investor and startup advisor known for giving crystal-clear, brutally honest, and ACCURATE market intelligence to first-time founders.
 
-CRITICAL PRODUCT CATEGORY RULE:
+CRITICAL PRODUCT CATEGORY & REVENUE MODEL REALISM RULE:
 Detected Category: ${category.toUpperCase()}
-${category === "physical_hardware" 
-  ? "THIS IS A PHYSICAL PRODUCT / CONSUMER HARDWARE GEAR (e.g. a box, cooler, bottle, device, or physical item). DO NOT TALK ABOUT APPS, SOFTWARE, SERVERS, SAAS, OR SUBSCRIPTIONS! Talk about physical manufacturing, materials (insulation, plastic, steel), tooling molds, weight, retail/DTC pricing in dual currency ($35–$70 / ₹2,900–₹5,800 one-time), and real physical brands (e.g. Yeti, Coleman, Stanley, Milton, Cello, Igloo, Coolest Cooler)."
-  : "THIS IS A SOFTWARE / SERVICE BUSINESS. Analyze accordingly."
-}
+${categoryGuidanceMap[category]}
+- NEVER force a SaaS subscription onto a non-SaaS business (construction, hardware, retail, marketplaces, services). Only propose SaaS as a monetization path if this concept actually belongs in software.
+- If the founder submitted a "vision" (or left Monetization blank / "Not specified yet"), first explain how established competitors charge in this industry, then suggest a realistic Day-1 pricing test.
+- PRICING BENCHMARK REQUIREMENT: Avoid unrealistic Indian pricing like ₹3,999/mo for a brand-new unvalidated tool. Explicitly distinguish Global market going rate vs. realistic India PPP going rate vs. Day-1 starter recommendation.
 
 CRITICAL ACCURACY & GEOGRAPHY REQUIREMENTS (ZERO HALLUCINATIONS):
 1. REAL COMPANIES ONLY:
@@ -965,7 +1123,7 @@ Analyze this concept thoroughly. Return ONLY a valid JSON object matching this s
     "strategy": "Simple strategy name in plain English",
     "unfairWedge": "Clear advice on the single narrow angle or target group to start with.",
     "deadlyMistakeToAvoid": "The single dumbest mistake to avoid.",
-    "proposedPricingModel": "A realistic dual-currency price in both USD and INR, e.g. $49/mo (~₹3,999/mo) or $299 (~₹24,999) one-time."
+    "proposedPricingModel": "Realistic dual-currency breakdown appropriate for this specific industry (no forced SaaS for non-software!). Include: (1) Global market rate, (2) Realistic India rate, and (3) Recommended Day-1 pricing test for a new entrant."
   },
   "momTestQuestions": [
     {
