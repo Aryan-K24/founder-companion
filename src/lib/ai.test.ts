@@ -49,4 +49,43 @@ describe("AI Engine Resilience & Fallback (FE-07)", () => {
     expect(report.momTestQuestions.length).toBeGreaterThan(0);
     expect(report.isMockFallback).toBe(true);
   });
+
+  it("returns marketplace_service and commerce_retail fallback reports without forcing SaaS or leaking 'Not specified'", () => {
+    const marketplaceReport = generateFallbackReport({
+      title: "StreetWear Resale India",
+      pitch: "Peer-to-peer sneaker resale marketplace with escrow authentication",
+      targetCustomer: "Not specified",
+      currentWorkaround: "Not specified",
+      monetization: "Not specified yet",
+    });
+
+    expect(marketplaceReport.productCategory).toBe("marketplace_service");
+    expect(marketplaceReport.survivalWedge.proposedPricingModel).toContain("Global Rate:");
+    expect(marketplaceReport.survivalWedge.proposedPricingModel).toContain("India Rate:");
+    expect(marketplaceReport.survivalWedge.unfairWedge).not.toContain("Not specified");
+    expect(marketplaceReport.executiveSummary).not.toContain("undefined");
+
+    const retailReport = generateFallbackReport({
+      title: "PureRoast D2C",
+      pitch: "D2C specialty coffee brand with online ecommerce drops",
+      targetCustomer: "Office coffee drinkers",
+      currentWorkaround: "Not specified",
+      monetization: "Not specified yet",
+    });
+
+    expect(retailReport.productCategory).toBe("commerce_retail");
+    expect(retailReport.survivalWedge.unfairWedge).not.toContain("Not specified");
+    expect(retailReport.survivalWedge.proposedPricingModel).toContain("AOV");
+
+    const defaultSaasReport = generateFallbackReport({
+      title: "WorkflowPilot AI",
+      pitch: "Internal automation dashboard for small accounting offices",
+      targetCustomer: "Small accounting offices",
+      currentWorkaround: "Not specified",
+      monetization: "Not specified yet",
+    });
+
+    expect(defaultSaasReport.productCategory).toBe("software_saas");
+    expect(defaultSaasReport.survivalWedge.unfairWedge).not.toContain("Not specified");
+  });
 });

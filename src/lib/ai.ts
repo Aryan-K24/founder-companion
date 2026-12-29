@@ -139,22 +139,36 @@ async function callGemini(prompt: string, apiKey: string): Promise<AnalysisRepor
         .map((m: { name: string }) => m.name.replace(/^models\//, ""));
 
       if (available.length > 0) {
-        // Exclude deprecated 2.5 and slow open-weight gemma models
+        // Keep active Gemini 2.0/2.5/3.x text models; exclude audio/tts/image/gemma/specialized variants
+        const excludedTokens = [
+          "gemma",
+          "tts",
+          "image",
+          "audio",
+          "embedding",
+          "aqa",
+          "robotics",
+          "computer-use",
+          "deep-research",
+        ];
         const activeGemini = available.filter(
-          (m: string) => !m.includes("2.5") && !m.startsWith("gemma")
+          (m: string) => !excludedTokens.some((tok) => m.toLowerCase().includes(tok))
         );
         const preferred = [
+          "gemini-2.5-flash",
           "gemini-flash-latest",
+          "gemini-2.5-flash-lite",
           "gemini-flash-lite-latest",
-          "gemini-3.8-flash",
           "gemini-2.0-flash",
+          "gemini-2.5-pro",
+          "gemini-pro-latest",
           "gemini-1.5-flash",
           ...activeGemini,
         ];
         const matched = preferred.filter((m) => activeGemini.includes(m));
         if (matched.length > 0) targetModels = Array.from(new Set(matched));
         else if (activeGemini.length > 0) targetModels = activeGemini;
-        else targetModels = ["gemini-flash-latest", "gemini-flash-lite-latest"];
+        else targetModels = ["gemini-2.5-flash", "gemini-flash-latest", "gemini-flash-lite-latest"];
       }
     } else {
       const listErr = await listRes.text();
@@ -166,17 +180,20 @@ async function callGemini(prompt: string, apiKey: string): Promise<AnalysisRepor
     console.warn("Gemini ListModels check timed out or failed:", err);
   }
 
-  // 2. Try candidate target models with a 6-second timeout each
-  for (const model of targetModels.slice(0, 3)) {
+  // 2. Try candidate target models with a 12-second timeout each
+  for (const model of targetModels.slice(0, 4)) {
     try {
       const response = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${cleanKey}`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          signal: AbortSignal.timeout(9000),
+          signal: AbortSignal.timeout(12000),
           body: JSON.stringify({
             contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              responseMimeType: "application/json",
+            },
           }),
         }
       );
@@ -313,13 +330,35 @@ function extractJsonFromText(raw: string): AnalysisReport | null {
   }
 }
 
+function cleanIdeaField(value: string | undefined, fallback: string): string {
+  const trimmed = value?.trim();
+  if (!trimmed) return fallback;
+  const normalized = trimmed.toLowerCase();
+  if (
+    normalized === "not specified" ||
+    normalized === "not specified yet" ||
+    normalized === "none" ||
+    normalized === "n/a" ||
+    normalized === "untitled"
+  ) {
+    return fallback;
+  }
+  return trimmed;
+}
+
 /**
  * Resilient domain logic fallback engine that respects product category.
  * If hardware, analyzes physical manufacturing, coolers, and real product economics.
  */
 export function generateFallbackReport(idea: Partial<StartupIdea>): AnalysisReport {
-  const combinedText = `${idea.title} ${idea.pitch} ${idea.targetCustomer} ${idea.currentWorkaround}`;
+  const combinedText = `${idea.title || ""} ${idea.pitch || ""} ${idea.targetCustomer || ""} ${idea.currentWorkaround || ""}`;
   const category = detectProductCategory(combinedText);
+  const ideaName = cleanIdeaField(idea.title, cleanIdeaField(idea.pitch, "this concept"));
+  const targetAudience = cleanIdeaField(idea.targetCustomer, "broad target customers");
+  const workaroundText = cleanIdeaField(
+    idea.currentWorkaround,
+    "manual spreadsheets, WhatsApp threads, and fragmented workarounds"
+  );
 
   if (category === "physical_hardware") {
     return {
@@ -331,7 +370,7 @@ export function generateFallbackReport(idea: Partial<StartupIdea>): AnalysisRepo
         inPlainEnglish: "People genuinely hate carrying heavy, bulky square coolers to sports games and trips. A lightweight, slim vertical cooling box that holds multiple drinks is an appealing product. However, your danger is manufacturing costs (tooling molds) and making sure it keeps ice cold without becoming too heavy.",
         immediateNextStep: "Do NOT pay a factory to build 1,000 units yet. Make a rough 3D render or handmade prototype, take it to a weekend sports game, and see if coaches/parents offer to buy it on the spot.",
       },
-      executiveSummary: `The concept for '${idea.title || idea.pitch}' solves an obvious physical annoyance: dragging bulky, rigid ice chests to sports games or day trips.\n\nWhile customers want this, hardware products live or die on three things: unit manufacturing costs, shipping bulk, and thermal performance. If a vertical box can't keep cans chilled for at least 4 to 6 hours in hot weather, customers will return it. To win, you must keep the design simple, sell directly to sports coaches or tournament parents, and validate demand before paying for expensive injection molds.`,
+      executiveSummary: `The concept for '${ideaName}' solves an obvious physical annoyance: dragging bulky, rigid ice chests to sports games or day trips.\n\nWhile customers want this, hardware products live or die on three things: unit manufacturing costs, shipping bulk, and thermal performance. If a vertical box can't keep cans chilled for at least 4 to 6 hours in hot weather, customers will return it. To win, you must keep the design simple, sell directly to sports coaches or tournament parents, and validate demand before paying for expensive injection molds.`,
       dealbreakerFlags: [
         {
           flag: "The Physics Problem: Lightweight vs. Cold Retention",
@@ -441,10 +480,10 @@ export function generateFallbackReport(idea: Partial<StartupIdea>): AnalysisRepo
       productCategory: "construction_real_estate",
       bottomLine: {
         isGoodIdea: "GOOD CONCEPT — HIGH RISK",
-        inPlainEnglish: `Site operators and builders in '${idea.title || idea.pitch}' lose real money to material leakage and unverified paper slips. However, forcing small contractors into monthly software fees fails because they operate project-by-project on thin margins.`,
+        inPlainEnglish: `Site operators and builders in '${ideaName}' lose real money to material leakage and unverified paper slips. However, forcing small contractors into monthly software fees fails because they operate project-by-project on thin margins.`,
         immediateNextStep: "Spend 2 mornings at active residential construction sites observing how material delivery slips and contractor bills are approved today.",
       },
-      executiveSummary: `For '${idea.title || idea.pitch}':\n\nConstruction and building supply is deeply relationship-driven. Global platforms like Procore charge enterprise contracts, while Indian contractors coordinate almost entirely via WhatsApp photos, paper challans, and 30–60 day supplier credit.\n\nInstead of building bloated project software, focus on procurement margin, verified turnkey contracts, or zero-friction WhatsApp slip verification where value is tied directly to material savings per project.`,
+      executiveSummary: `For '${ideaName}':\n\nConstruction and building supply is deeply relationship-driven. Global platforms like Procore charge enterprise contracts, while Indian contractors coordinate almost entirely via WhatsApp photos, paper challans, and 30–60 day supplier credit.\n\nInstead of building bloated project software, focus on procurement margin, verified turnkey contracts, or zero-friction WhatsApp slip verification where value is tied directly to material savings per project.`,
       dealbreakerFlags: [
         {
           flag: "Informal Credit & Cash Relationships",
@@ -527,6 +566,212 @@ export function generateFallbackReport(idea: Partial<StartupIdea>): AnalysisRepo
     };
   }
 
+  if (category === "marketplace_service") {
+    return {
+      verdict: "VIABLE_WITH_PIVOT",
+      verdictHeadline: "Two-sided marketplaces and service platforms bleed cash solving trust, liquidity, and platform bypass—start manual before building software.",
+      productCategory: "marketplace_service",
+      bottomLine: {
+        isGoodIdea: "VIABLE — TRUST & LIQUIDITY ARE THE HARD PART",
+        inPlainEnglish: `'${ideaName}' tackles real friction in buying, selling, or booking through unverified channels. However, marketplaces die when buyers and sellers meet once and then transact off-platform via UPI or cash to skip your commission.`,
+        immediateNextStep: "Run 10 manual transactions or service bookings using a simple Google Form + WhatsApp escrow before writing marketplace code.",
+      },
+      executiveSummary: `For '${ideaName}':\n\nBuilding a marketplace or managed service platform looks deceptively simple—match buyers and sellers, take a cut. In reality, you have to solve the chicken-and-egg supply problem while preventing disintermediation (users bypassing your platform after meeting once).\n\nGlobal platforms like StockX and Upwork survive by owning verification, disputes, or escrow; Indian leaders like Urban Company and Meesho had to standardize supply quality and logistics. Start manually in one hyper-focused niche for '${targetAudience}' instead of launching a broad marketplace on day one.`,
+      dealbreakerFlags: [
+        {
+          flag: "The Chicken-and-Egg Liquidity Trap",
+          severity: "CRITICAL",
+          reasoning: "Buyers leave immediately if supply is thin, while sellers or service providers ignore platforms that don't bring reliable orders in week one.",
+        },
+        {
+          flag: "Platform Bypass (Disintermediation)",
+          severity: "HIGH",
+          reasoning: "Once a buyer and seller swap phone numbers or WhatsApp IDs, they settle repeat transactions directly via UPI/cash to avoid platform fees.",
+        },
+        {
+          flag: "Verification, Disputes & Refund Overhead",
+          severity: "MEDIUM",
+          reasoning: "Counterfeits, no-shows, and quality disputes force thin-margin marketplaces to eat refunds or hire costly manual ops teams.",
+        },
+      ],
+      activeCompetitors: [
+        {
+          name: "Urban Company",
+          url: "https://www.urbancompany.com",
+          moat: "Deeply vetted service supply, standardized training, and trusted pricing across major Indian and international metros.",
+          vulnerability: "High partner commission rates create churn among top independent service providers.",
+          marketPosition: "National Market Leader (India)",
+        },
+        {
+          name: "StockX / Goat",
+          url: "https://stockx.com",
+          moat: "Global authentication centers and real-time bid/ask market pricing for high-value resale goods.",
+          vulnerability: "Shipping + authentication fees eat 12%–15% per order, making lower-ticket transactions unattractive.",
+          marketPosition: "Global Market Leader (International)",
+        },
+        {
+          name: "OLX India / Quikr",
+          url: "https://www.olx.in",
+          moat: "Massive free classifieds liquidity and household brand recall for second-hand goods in India.",
+          vulnerability: "Plagued by scammers, zero buyer protection, and noisy spam inquiries.",
+          marketPosition: "National Classifieds Incumbent (India)",
+        },
+        {
+          name: "Upwork / Fiverr",
+          url: "https://www.upwork.com",
+          moat: "Global escrow infrastructure and millions of verified reviews for remote services.",
+          vulnerability: "Race-to-the-bottom pricing pressure and crowded generalist categories.",
+          marketPosition: "Global Services Marketplace Leader",
+        },
+      ],
+      graveyardStartups: [
+        {
+          name: "Stayzilla",
+          yearEnded: "2017",
+          fundingBurned: "$34M (~₹280 Cr)",
+          seductivePromise: "India's largest homestay and alternate-accommodation peer-to-peer marketplace.",
+          fatalTrap: "Unsustainable host subsidies and supply-side quality/payment disputes stalled unit economics before achieving organic liquidity.",
+          sourceUrl: "https://inc42.com",
+        },
+        {
+          name: "TinyOwl",
+          yearEnded: "2016",
+          fundingBurned: "$22M (~₹180 Cr)",
+          seductivePromise: "Hyperlocal ordering marketplace connecting neighborhood customers and vendors seamlessly.",
+          fatalTrap: "Heavy buyer discounts burned through venture capital while order commissions could not cover delivery and support costs.",
+          sourceUrl: "https://yourstory.com",
+        },
+        {
+          name: "Fab.com",
+          yearEnded: "2015",
+          fundingBurned: "$300M+ (~₹2,500 Cr)",
+          seductivePromise: "Curated design marketplace connecting independent creators with global shoppers.",
+          fatalTrap: "Pivoted prematurely into holding its own physical warehouse inventory, blowing up fixed overhead and forcing fire-sale liquidation.",
+          sourceUrl: "https://techcrunch.com",
+        },
+      ],
+      survivalWedge: {
+        strategy: "Concierge Escrow in One Micro-Niche",
+        unfairWedge: `Don't build a horizontal marketplace for all '${targetAudience}'. Own one specific transaction category where trust currently fails under '${workaroundText}' and hold escrow manually until both sides confirm.`,
+        deadlyMistakeToAvoid: "Never subsidize orders with cash discounts before buyers pay full price on their own.",
+        proposedPricingModel: "Global Rate: 10%–15% transaction take-rate + buyer verification fee | India Rate: 4%–8% commission or ₹99–₹499 per verified order/booking | Day-1 Starter: Start manually via WhatsApp escrow + flat ₹199–₹499 verification fee (avoid SaaS subscriptions unless strictly software).",
+      },
+      momTestQuestions: [
+        {
+          hypothesis: "Buyers have been burned by scams, no-shows, or fake quality in direct deals.",
+          questionToAsk: "Tell me about the last time you bought, sold, or booked this privately—did anything go wrong, and how did you verify trust?",
+          trapToAvoid: "Don't ask: 'Would you use a verified marketplace with escrow?'",
+        },
+        {
+          hypothesis: "Users lose meaningful time or money using current workarounds.",
+          questionToAsk: "When you used your current channel last week, how many hours or rupees did a bad transaction or flaky contact cost you?",
+          trapToAvoid: "Don't pitch your commission fee before confirming the pain actually hurts.",
+        },
+        {
+          hypothesis: "Supply-side sellers struggle to get qualified buyers without paying upfront ads.",
+          questionToAsk: "Where did your last 5 real customers come from, and how much did you pay to reach them?",
+          trapToAvoid: "Don't assume sellers want another listing portal if WhatsApp groups already fill their calendar.",
+        },
+      ],
+      generatedAt: new Date().toISOString(),
+      isMockFallback: true,
+      apiErrorDetails: lastApiError || undefined,
+    };
+  }
+
+  if (category === "commerce_retail") {
+    return {
+      verdict: "VIABLE_WITH_PIVOT",
+      verdictHeadline: "D2C retail lives or dies on paid ad CAC, repeat orders, and Cash-on-Delivery return (RTO) margins—never assume volume equals profit.",
+      productCategory: "commerce_retail",
+      bottomLine: {
+        isGoodIdea: "VIABLE IF GROSS MARGINS EXCEED 65%",
+        inPlainEnglish: `'${ideaName}' enters a massive consumer retail market, but online ads on Meta/Instagram are expensive. Unless customers reorder organically or buy high-margin bundles, logistics and returns will wipe out profit.`,
+        immediateNextStep: "Run a 30-unit prepaid pilot drop via Instagram/WhatsApp to test real conversion and fulfillment margins before printing bulk inventory.",
+      },
+      executiveSummary: `For '${ideaName}':\n\nBuilding a modern consumer retail brand requires sharp unit economics, not just aesthetic packaging. Global brands like Glossier built cult organic loops before scaling ads, while Indian D2C leaders like Mamaearth and Bombay Shaving Company had to expand into offline retail and quick-commerce because digital customer acquisition costs climbed sharply.\n\nIn India especially, Cash-on-Delivery Return-to-Origin (RTO) rates of 15%–30% destroy low-ticket brands. Start lean with prepaid community drops tailored to '${targetAudience}'.`,
+      dealbreakerFlags: [
+        {
+          flag: "High Meta / Instagram Acquisition Costs (CAC)",
+          severity: "CRITICAL",
+          reasoning: "Buying first-time consumer clicks often costs ₹350–₹900+ per order, wiping out profits on low Average Order Value (AOV) items.",
+        },
+        {
+          flag: "India COD Return-to-Origin (RTO) Losses",
+          severity: "HIGH",
+          reasoning: "Unpaid Cash-on-Delivery orders refused at the doorstep leave you paying two-way courier charges with zero revenue.",
+        },
+        {
+          flag: "Deadstock Cash Tied in Inventory",
+          severity: "MEDIUM",
+          reasoning: "Ordering too many sizes, flavors, or SKUs locks working capital in unsold shelf stock.",
+        },
+      ],
+      activeCompetitors: [
+        {
+          name: "Mamaearth (Honasa)",
+          url: "https://mamaearth.in",
+          moat: "Omnichannel Indian D2C distribution spanning quick-commerce, marketplaces, and tens of thousands of offline stores.",
+          vulnerability: "Heavy marketing spend makes niche specialist positioning harder against purist indie brands.",
+          marketPosition: "National Market Leader (India)",
+        },
+        {
+          name: "Glossier",
+          url: "https://www.glossier.com",
+          moat: "Global community-driven brand equity generating organic word-of-mouth referrals.",
+          vulnerability: "Crowded category with rising international social ad costs.",
+          marketPosition: "Global Market Leader (International)",
+        },
+        {
+          name: "Bombay Shaving Company",
+          url: "https://bombayshavingcompany.com",
+          moat: "Strong Indian quick-commerce presence (Blinkit/Zepto) and recognizable grooming bundles.",
+          vulnerability: "Intense margin competition against FMCG giants in offline retail.",
+          marketPosition: "Indian D2C Challenger",
+        },
+      ],
+      graveyardStartups: [
+        {
+          name: "Zilingo",
+          yearEnded: "2023",
+          fundingBurned: "$226M (~₹1,880 Cr)",
+          seductivePromise: "Tech-enabled fashion commerce and merchant supply chain scaling across Asia.",
+          fatalTrap: "Aggressive expansion subsidies and opaque accounting masked unsustainable merchant unit economics.",
+          sourceUrl: "https://inc42.com",
+        },
+        {
+          name: "Nasty Gal",
+          yearEnded: "2016",
+          fundingBurned: "$65M+ (~₹540 Cr)",
+          seductivePromise: "Viral social-first indie apparel brand scaling to $100M+ revenue online.",
+          fatalTrap: "Over-expanded physical retail stores and inventory faster than repeat organic cash flow could support.",
+          sourceUrl: "https://techcrunch.com",
+        },
+      ],
+      survivalWedge: {
+        strategy: "High-Margin Prepaid Drop Before Bulk Inventory",
+        unfairWedge: `Focus exclusively on '${targetAudience}' dissatisfied with '${workaroundText}' using 1–2 hero SKUs priced for healthy repeat margins instead of launching a 20-SKU catalog.`,
+        deadlyMistakeToAvoid: "Never spend borrowed money on broad Meta ads or Cash-on-Delivery without validating repeat demand first.",
+        proposedPricingModel: "Global Rate: $35–$85 AOV (3.5x–4x landed COGS) | India Rate: ₹599–₹1,999 AOV targeting 60%+ gross margin after courier/RTO | Day-1 Starter: Pre-sell a 30-unit prepaid UPI/card pilot drop before ordering bulk stock (never use SaaS pricing).",
+      },
+      momTestQuestions: [
+        {
+          hypothesis: "Target buyers regularly pay for quality upgrades in this category.",
+          questionToAsk: "Show me the last item in this category you bought—how much did you pay and what annoyed you about it?",
+          trapToAvoid: "Don't ask: 'Do you like our brand concept and packaging?'",
+        },
+        {
+          hypothesis: "Customers reorder frequently enough to recover acquisition cost.",
+          questionToAsk: "How many times in the last 6 months did you actually repurchase this type of product?",
+          trapToAvoid: "Don't trust polite 'I'd definitely buy every month' guesses.",
+        },
+      ],
+      generatedAt: new Date().toISOString(),
+      isMockFallback: true,
+      apiErrorDetails: lastApiError || undefined,
+    };
+  }
+
   // Domain-specific intelligence for software & services
   const lowerText = combinedText.toLowerCase();
 
@@ -542,7 +787,7 @@ export function generateFallbackReport(idea: Partial<StartupIdea>): AnalysisRepo
         inPlainEnglish: "Healthcare practitioners are drowning in WhatsApp reminders, appointment no-shows, and manual records. While market giants own patient discovery, solo clinics will happily pay for specialized workflow automation that reduces staff front-desk overhead.",
         immediateNextStep: "Visit 5 local clinic front-desks tomorrow and observe their appointment check-in process for 30 minutes.",
       },
-      executiveSummary: `For '${idea.title || idea.pitch}':\n\nHealthcare software is a split market. Massive platforms like Practo (in India) and Zocdoc (internationally) dominate customer acquisition and discovery. If you try to build another directory, you will burn out.\n\nHowever, independent clinics are desperate for private practice software—specifically automated patient intake, WhatsApp SMS reminders that slash no-shows, and zero-headache billing. To succeed, do not compete with marketplaces; sell a utility that integrates into their existing daily clinic workflow.`,
+      executiveSummary: `For '${ideaName}':\n\nHealthcare software is a split market. Massive platforms like Practo (in India) and Zocdoc (internationally) dominate customer acquisition and discovery. If you try to build another directory, you will burn out.\n\nHowever, independent clinics are desperate for private practice software—specifically automated patient intake, WhatsApp SMS reminders that slash no-shows, and zero-headache billing. To succeed, do not compete with marketplaces; sell a utility that integrates into their existing daily clinic workflow.`,
       dealbreakerFlags: [
         {
           flag: "Doctors Hate Learning Complex Software",
@@ -649,7 +894,7 @@ export function generateFallbackReport(idea: Partial<StartupIdea>): AnalysisRepo
         inPlainEnglish: "Students and young professionals are tired of pre-recorded video lectures that they never finish. The winning angle is interactive practice, AI-evaluated portfolios, and direct career proof.",
         immediateNextStep: "Find 3 students who recently bought an online course and ask them if they actually finished it.",
       },
-      executiveSummary: `For '${idea.title || idea.pitch}':\n\nThe EdTech sector has experienced a massive reckoning. Players like Coursera globally and PhysicsWallah/Unacademy in India dominate mass video streaming. Selling generic courses will fail because free content on YouTube is already excellent.\n\nTo survive and build a sustainable business, focus on high-accountability cohort workflows: automated code/assignment grading, AI mock interviews, or micro-credentials that directly link to job interviews.`,
+      executiveSummary: `For '${ideaName}':\n\nThe EdTech sector has experienced a massive reckoning. Players like Coursera globally and PhysicsWallah/Unacademy in India dominate mass video streaming. Selling generic courses will fail because free content on YouTube is already excellent.\n\nTo survive and build a sustainable business, focus on high-accountability cohort workflows: automated code/assignment grading, AI mock interviews, or micro-credentials that directly link to job interviews.`,
       dealbreakerFlags: [
         {
           flag: "Course Completion Rates Fall Below 10%",
@@ -764,7 +1009,7 @@ export function generateFallbackReport(idea: Partial<StartupIdea>): AnalysisRepo
         inPlainEnglish: "Businesses struggle with cash-flow visibility and chasing overdue invoices. Instead of trying to build a payment gateway, build an automated receivables and collection assistant that connects to existing banks.",
         immediateNextStep: "Ask 3 small business owners how many unpaid invoices are currently sitting in their inbox right now.",
       },
-      executiveSummary: `For '${idea.title || idea.pitch}':\n\nFinTech is dominated by multi-billion dollar payment rails: Stripe globally and Razorpay/Pine Labs in India. Competing directly on transaction processing fees is suicide because margins are razor-thin.\n\nHowever, back-office financial software—invoice reconciliation, automated WhatsApp payment links, expense auditing, and cash-flow forecasting—is an enormous high-margin opportunity. Build on top of existing rails rather than reinventing payment processing.`,
+      executiveSummary: `For '${ideaName}':\n\nFinTech is dominated by multi-billion dollar payment rails: Stripe globally and Razorpay/Pine Labs in India. Competing directly on transaction processing fees is suicide because margins are razor-thin.\n\nHowever, back-office financial software—invoice reconciliation, automated WhatsApp payment links, expense auditing, and cash-flow forecasting—is an enormous high-margin opportunity. Build on top of existing rails rather than reinventing payment processing.`,
       dealbreakerFlags: [
         {
           flag: "Strict Financial Regulatory Compliance",
@@ -877,7 +1122,7 @@ export function generateFallbackReport(idea: Partial<StartupIdea>): AnalysisRepo
       inPlainEnglish: "The headache is real, but massive software giants already exist. If you build a general tool for 'everyone', you will drown in marketing costs. Pick one specific industry and solve their full workflow to survive.",
       immediateNextStep: "Interview 5 specific target users about their current manual workflow before writing any code.",
     },
-    executiveSummary: `For '${idea.title || idea.pitch}':\n\nGeneral software is fiercely competitive. Powerhouses like Zoho in India and HubSpot/Salesforce globally offer dozens of bundled tools at prices you cannot beat.\n\nTrying to compete on features alone will fail because incumbents can easily absorb simple features. Your survival wedge is vertical specialization: tailor every form, workflow, and integration to one specific persona (e.g. freelance accountants, wedding photographers, or real estate brokers) where general tools are too bloated.`,
+    executiveSummary: `For '${ideaName}':\n\nGeneral software is fiercely competitive. Powerhouses like Zoho in India and HubSpot/Salesforce globally offer dozens of bundled tools at prices you cannot beat.\n\nTrying to compete on features alone will fail because incumbents can easily absorb simple features. Your survival wedge is vertical specialization: tailor every form, workflow, and integration to one specific persona (e.g. freelance accountants, wedding photographers, or real estate brokers) where general tools are too bloated.`,
     dealbreakerFlags: [
       {
         flag: "High Customer Acquisition Costs (CAC)",
@@ -953,9 +1198,9 @@ export function generateFallbackReport(idea: Partial<StartupIdea>): AnalysisRepo
     ],
     survivalWedge: {
       strategy: "The Specialist Vertical Angle",
-      unfairWedge: `Do not market to all '${idea.targetCustomer}'. Target exclusively the sub-group that loses the most time to '${idea.currentWorkaround}'.`,
+      unfairWedge: `Do not market broadly to '${targetAudience}'. Target exclusively the sub-group that loses the most time to ${workaroundText}.`,
       deadlyMistakeToAvoid: "Never compete on price alone against larger rivals.",
-      proposedPricingModel: "Charge a clear, upfront fee: $49/mo globally (~₹1,499/mo in India) that reflects real operational value.",
+      proposedPricingModel: "Global Rate: $29–$49/mo | India Rate: ₹499–₹1,499/mo PPP | Day-1 Starter: Paid ₹499/mo or $15/mo concierge pilot with 3–5 early adopters.",
     },
     momTestQuestions: [
       {
